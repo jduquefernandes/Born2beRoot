@@ -20,7 +20,7 @@
 - [Evaluation](#evaluation)
 - [Resources](#resources)
 
-<details>
+<details open>
 <summary><h2>Description</h2></summary>
 
 This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access. any computer user can generate their own virtual machine with the right software. For this porject, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), withn o specificc graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified envcrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that defined which users can login the system and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
