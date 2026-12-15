@@ -13,12 +13,11 @@
 
 ## Summary
 
+- [Description](#description)
+- [Instructions](#instructions)
+- [Evaluation](#evaluation)
+- [Resources](#resources)
+
 <details>
-<summary>Installation</summary>
-
-Everything here is hidden until you click.
-
-- Markdown works inside
-- As long as you leave a blank line after `</summary>`
-
+<summary><h2>Description</h2></summary>
 </details>
