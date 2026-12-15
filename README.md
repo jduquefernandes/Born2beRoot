@@ -21,3 +21,15 @@
 <details>
 <summary><h2>Description</h2></summary>
 </details>
+
+<details>
+<summary><h2>Instructions</h2></summary>
+</details>
+
+<details>
+<summary><h2>Evaluation</h2></summary>
+</details>
+
+<details>
+<summary><h2>Resources</h2></summary>
+</details>
