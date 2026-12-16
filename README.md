@@ -30,6 +30,7 @@ This project also included the ocmpleting of the extra assignments, which includ
 - Optimized encryption of LVM with this specific format:
 
 
+
 The repository only contains this README and a signature.txt with the SHA-1 of the virtual disk. The virtual machine itself is not included.
 
 </details>
