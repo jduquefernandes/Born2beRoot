@@ -28,8 +28,11 @@ This project (Born2beRoot) constitutes an important step in learning the basis o
 This project also included the ocmpleting of the extra assignments, which included:
 
 - Optimized encryption of LVM with this specific format:
+<p>
+  <img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
+</p>
 
-<img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
+
 
 The repository only contains this README and a signature.txt with the SHA-1 of the virtual disk. The virtual machine itself is not included.
 
