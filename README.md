@@ -29,7 +29,7 @@ This project also included the ocmpleting of the extra assignments, which includ
 
 - Optimized encryption of LVM with this specific format:
 
-<img src="Project Picture/Encrypted LVM (optional lib).png" alt="Partition layout" width="600">
+<img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
 
 The repository only contains this README and a signature.txt with the SHA-1 of the virtual disk. The virtual machine itself is not included.
 
