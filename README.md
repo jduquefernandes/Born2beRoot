@@ -33,6 +33,7 @@ This project also included the completion of the extra assignments, which includ
   <img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
 </p>
 - Setting up a functional WordPress website using lighttpd as a web server assembler, MariaDB as the default database management system and PHP [Preprocessor] as a scripting language to facilitate the creation of the website that lighttpd hosts.
+
 - Setting up a service of your choice (except NGINX / Apache2!). For my case, I opted to install and implement Fail2ban as a simple method to augment my system's security, by adding a layer of protection that prevents forced entry by brute force using infinite attempts to access.
 
 This repository only contains a README and a signature.txt with the SHA-1 of the virtual disk, which serves only to confirm the authenticity of the VM upon evaluation, as it is forbidden from accessing the complete VM upon completion of the assignemnt, and the SHA-1 cconfirms that the VM remains unnaccessed.
