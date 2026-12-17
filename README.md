@@ -25,15 +25,17 @@
 
 This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access. any computer user can generate their own virtual machine with the right software. For this porject, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), withn o specificc graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified envcrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that defined which users can login the system and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
 
-This project also included the ocmpleting of the extra assignments, which included:
+This project also included the completion of the extra assignments, which included:
 
 - Optimized encryption of LVM with this specific format:
 <br>
 <p>
   <img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
 </p>
+- Setting up a functional WordPress website using lighttpd as a web server assembler, MariaDB as the default database management system and PHP [Preprocessor] as a scripting language to facilitate the creation of the website that lighttpd hosts.
+- Setting up a service of your choice (except NGINX / Apache2!). For my case, I opted to install and implement Fail2ban as a simple method to augment my system's security, by adding a layer of protection that prevents forced entry by brute force using infinite attempts to access.
 
-The repository only contains this README and a signature.txt with the SHA-1 of the virtual disk. The virtual machine itself is not included.
+This repository only contains a README and a signature.txt with the SHA-1 of the virtual disk, which serves only to confirm the authenticity of the VM upon evaluation, as it is forbidden from accessing the complete VM upon completion of the assignemnt, and the SHA-1 cconfirms that the VM remains unnaccessed.
 
 </details>
 
