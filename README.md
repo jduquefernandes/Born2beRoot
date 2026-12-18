@@ -381,16 +381,28 @@ sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
 
 - If successful, config status should show ```active (running)``` and ```Server listening on 0.0.0.0 port 4242```.
 
-**VirtualBox port forwarding (Settings → Network → Adapter 1 (NAT) → Advanced → Port Forwarding):**:
+**VirtualBox port forwarding (Settings → Network → Adapter 1 (NAT) → Advanced → Port Forwarding)**:
 
-- The window should look like this (ignore the other rules already in place, that's from my completed project)
+- The window should look like this (ignore the other rules already in place, that's from my completed project):
+
+<p>
+  <img src="born_images/port_setting_window.png" alt="Partition layout" width="600">
+</p>
+
+- To include a new rule, right-click on the open window and select "Add new rule"". Copy the following settings:
 
 | Name | Protocol |	Host port |	Guest port |
-ssh	TCP	4241	4242
-Connect from Windows (PowerShell)
+| ssh | TCP | 4241 | 4242 |
+
+**Connect from Windows (PowerShell)**:
+```bash
 ssh jduque-n@localhost -p 4241
 ssh root@localhost -p 4241
 The first logs in; the second must answer Permission denied.
+```
+
+- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide.
+
 
 </details>
 
