@@ -471,13 +471,20 @@ sudo chage -l root
 
 It they work well, the chage -l command should give something like this to any of the 2 existing users:
 <p>
-  <img src="born_images/login_password_aging.png" alt="Partition layout" width="600">
+  <img src="born_images/chage_-l_status.png" alt="Partition layout" width="600">
 </p>
 
 
-Strength
+**Strength**:
+
+Now, we define the rules for a strong password acceptance. First, we need to install the necessary module:
+
+```bash
 sudo apt install libpam-pwquality
 sudo nano /etc/pam.d/common-password
+```
+
+With the file open
 The pam_pwquality.so line becomes one single line:
 password	requisite			pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root
 Check:
