@@ -401,8 +401,11 @@ ssh root@localhost -p 4241
 The first logs in; the second must answer Permission denied.
 ```
 
-- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide.
+- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide. Here's an illustration of what to expect:
 
+<p>
+  <img src="born_images/server_port_status.png" alt="Partition layout" width="600">
+</p>
 
 </details>
 
