@@ -181,7 +181,26 @@ The following section is made to explain each design choice committed to during 
 
 <details open>
 <summary><h2>Instructions</h2></summary>
-  
+
+For this entire chapter, I will include all the steps, commands and formulations that permitted me to execute this project successfully. To note that these is not to be followed exactly as indicated if you have posterior knowledge on VMs that might be more functional to each user. Feel free to pck up on these instruction and update them if it makes your Virtual Machine more to your liking.
+
+### 1. Creating the VM in VirtualBox
+  Windows prerequisites
+  • Virtualization (AMD-V / SVM) enabled in the BIOS: Task Manager → Performance → CPU shows “Virtualization: Enabled”.
+  • If systeminfo reports “A hypervisor has been detected”, VirtualBox runs in slow mode. Optionally turn off Core isolation → Memory integrity, and untick Hyper-V / Virtual Machine Platform / Windows Hypervisor Platform in “Turn Windows features on or off”, then reboot.
+  • Install VirtualBox (same or close version to the one at 42). Download the Debian 13 netinst ISO (amd64). Do not open the ISO.
+  New VM (Nova)
+  • Name: Born2BeRoot; ISO: the Debian netinst; type Linux / Debian 64-bit
+  • Skip unattended installation (otherwise VirtualBox installs Debian with default, unencrypted partitions)
+  • Base memory 2048 MB, 2 CPUs, EFI unticked
+  • Disk: 30.8 GB, VDI, dynamically allocated
+  Useful VM window keys (right Ctrl = host key)
+  • Right Ctrl: release keyboard/mouse from the VM
+  •  Right Ctrl + F: full screen on/off
+  • Right Ctrl + C: scaled mode
+  • Right Ctrl + Home: VirtualBox menu
+
+
 </details>
 
 <details open>
