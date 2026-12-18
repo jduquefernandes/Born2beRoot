@@ -122,7 +122,7 @@ The following section is made to explain each design choice committed to during 
 
     On Debian 13, the wall (a Unix/Linux command-line utility that broadcasts a message to the terminals of all logged-in users at the time) gets sessions from systemd-logind instead of utmp, which misses SSH sessions, which is a well-known bug. Adding a /dev/pts workaround is necessary because it allows the script to write directly to each /dev/pts file as root. This allows remote users to see the broadcasted messages without having the VirtualBox console open.
 
-- **Debian vs Rocky Linux<br>**
+- **Debian vs Rocky Linux**:
 
   These two operating systems, while both being distributed by Linux, have slight differences in their origins and who their target audience is:
 
@@ -132,7 +132,15 @@ The following section is made to explain each design choice committed to during 
 
   Their usual tools also differ: Debian typically uses AppArmor and UFW, Rocky uses SELinux and firewalld.
 
-- AppArmor vs SELinux<br>
+- **apt vs aptitude**:
+  
+  Both are front-ends to dpkg using the same repositories and packages. apt is the default, command-driven tool. aptitude is optional, has an interactive text interface, and offers several solutions when dependencies conflict.
+
+  • **apt**: It’s the standard command-line tool, installed by default on Debian. It is a Command-based type: you type one command, it does that one thing (apt install, apt remove, apt update, apt upgrade, apt search). When there's a dependency conflict (two packages that can't be installed together), apt proposes one solution, or stops with an error and leaves it to you.
+
+  • **aptitude**: An alternative front-end that is not installed by default (need to install it with apt install aptitude).  It operates with two modes: with the same kind of commands as apt (aptitude install ...), or with an interactive text interface. If you run aptitude alone,  it calls up a full-screen menu to browse, search, select and install packages with the keyboard, certainly more personalized that just using apt commands. Its dependency solver is smarter: when there's a conflict, it proposes several possible solutions (keep this, remove that, downgrade another...) and lets you pick, or reject one and see the next. It's also better at tracking why a package is installed, and at removing packages nobody needs anymore. (althoughapt does this too now, with apt autoremove.)
+
+- **AppArmor vs SELinux**:
 
   Both are Mandatory Access Control (MAC) systems built into the Linux kernel. Normal Linux permissions (owner, group, read/write/execute) can be changed by a file’s owner; MAC adds rules set by the administrator that even root processes must obey. If a program is compromised, the attacker stays limited to what that program was allowed to do. They differ in how they decide what a program may touch.
 
@@ -142,28 +150,38 @@ The following section is made to explain each design choice committed to during 
 
   In short, AppArmor asks where is this file? and SELinux asks what kind of thing is this? That is why moving or renaming a file can sometimes escape an AppArmor rule but not an SELinux one.
 
-- UFW vs firewalld<br>
+- **UFW vs firewalld**:
 
   Both are front-ends: friendly tools that write the real firewall rules into the Linux kernel’s packet filter, netfilter (configured through nftables). Neither is the firewall itself; they are the controls for it. They differ in how rules are described.
 
-  • UFW (Uncomplicated Firewall) is a simple list of rules, one short command each: allow 4242, deny 80. One machine, one rule set, which suits a single small server.
+  • **UFW** (Uncomplicated Firewall): Consists of a simple list of rules, one short command each: allow 4242, deny 80. One machine, one rule set, which seems tailor-made to protect a single small server, like the one generated on the project.
 
-  • firewalld works with zones: trust levels such as “public”, “home” or “internal”, each with its own allowed services and ports, with network interfaces assigned to zones. It separates runtime rules (active now) from permanent ones (kept after reboot) and can change rules without dropping connections. It is built for machines on several networks or in changing environments.
+  • **firewalld**: It works by separating into zones: classifies everything with trust levels such as “public”, “home” or “internal”, each with its own allowed services and ports and with network interfaces assigned to zones. It separates runtime rules (active now) from permanent ones (kept after reboot) and can change rules without dropping connections. It is built for machines on several networks or in changing environments.
 
-- VirtualBox vs UTM<br>
+- **VirtualBox vs UTM**:
 
-  Both are Type 2 hypervisors: applications that run on a normal operating system and create virtual machines. They differ in the platform they are built for.
+  Both are Type 2 hypervisors: applications that run on a normal operating system and create virtual machines. They differ in regards to the platform that each were designed to operate in.
   
-  • VirtualBox (by Oracle, open source) runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default.
+  • **VirtualBox** (by Oracle, open source): This VM runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default VM to work with.
 
-  • UTM is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests it uses Apple’s own virtualization engine and runs fast; for x86 guests it must emulate the processor with QEMU, which works but is much slower.
+  • **UTM**: It is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests, it uses Apple’s own virtualization engine and ususally runs faster than VirtualBox; for x86 guests it must emulate the processor with QEMU, which works but makes it slower than usual.
   
   The subject allows UTM for students who cannot use VirtualBox, which in practice means Apple Silicon Mac users.
-</details>
 
+- 🔷 **Decision matrix**
+  | Feature | My choice | Alternative | Notes |
+  | :---- | :---- | :---- | :---- |
+  | Operating system | Debian | Rocky Linux | **Why Debian**: the subject recommends it for beginners, it is simpler to set up, and AppArmor and UFW are easier to learn. Rocky is common in corporate environments but harder to configure, especially SELinux. |
+  | Package manager | apt | aptitude | **Why apt**: I used apt because it's Debian's default package manager, it covered everything the project needed without dependency conflicts, and installing aptitude would have added software the server doesn't need, which goes against the project’s request of not adding unnecessary services. |
+  | Security module | AppArmor | SELinux | **Why AppArmor**: Considering that Debian enables AppArmor by default and the subject requires it to be running at startup, it makes it much easier to maintain the same dependencies towards their defaulted modules, instead of complicating things having to resolve ways to generate additional rules for different modules. |
+  | Firewall | UFW | firewalld | **Why UFW**: it is Debian’s usual choice. Each rule is one short command, and this server only needs to “deny everything incoming, allow 4242 and 80”. |
+  | Virtualization | VirtualBox | UTM | **Why VirtualBox**: Most home computers run Windows on an AMD (x86) processor, and the 42 computers use VirtualBox, so the same VM can be built at home and evaluated on site. |
+
+</details>
 
 <details open>
 <summary><h2>Instructions</h2></summary>
+  
 </details>
 
 <details open>
