@@ -444,15 +444,37 @@ We then proceed with adding aging restrictions to any future passwords, by telli
 sudo nano /etc/login.defs
 ```
 
-On that file's nano editor window, set/add the following lines (don't erase anything!):
+When the file opens, you'll see a lot of writing already done for many other settings. Find the following section lower on the file and add the following 3 lines:
+
+```bash
 PASS_MAX_DAYS	30
 PASS_MIN_DAYS	2
 PASS_WARN_AGE	7
-Aging (existing users)
+```
+
+Make sure they are not left commmente with #! Like this:
+<p>
+  <img src="born_images/login_password_aging.png" alt="Partition layout" width="600">
+</p>
+
+However, these alterations only work for users that are created from this point forward, so we need to apply those rules to existing users.
+
+**Aging (existing users)**:
+
+To apply those rules directly from the terminal, use the following commands:
+```bash
 sudo chage -M 30 -m 2 -W 7 jduque-n
 sudo chage -M 30 -m 2 -W 7 root
 sudo chage -l jduque-n
 sudo chage -l root
+```
+
+It they work well, the chage -l command should give something like this to any of the 2 existing users:
+<p>
+  <img src="born_images/login_password_aging.png" alt="Partition layout" width="600">
+</p>
+
+
 Strength
 sudo apt install libpam-pwquality
 sudo nano /etc/pam.d/common-password
