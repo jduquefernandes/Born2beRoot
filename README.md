@@ -484,16 +484,72 @@ sudo apt install libpam-pwquality
 sudo nano /etc/pam.d/common-password
 ```
 
-With the file open
-The pam_pwquality.so line becomes one single line:
+With the file open, we must introduce all the configrations in a single line inside the pam_pwquality.so file:
+
+```bash
 password	requisite			pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root
-Check:
+```
+
+To confirm if both password aging and strength alterations were placed on their files:
+```bash
 grep "^PASS_" /etc/login.defs
 grep pwquality /etc/pam.d/common-password
-Change both passwords (required after configuring the policy):
+```
+
+Now lets try changing both passwords for the user and root, to see if the warnings come into place when prompted (required after configuring the policy):
+```bash
 passwd
 sudo passwd root
+```
+
 Weak passwords are refused with a reason (BAD PASSWORD: ...).
+
+## 10. AppArmor
+
+Debian installs and enables AppArmor by default. Nothing to install, this only check that it runs at startup:
+```bash
+sudo aa-status
+systemctl is-enabled apparmor
+```
+
+## 11. monitoring.sh and 
+
+
+Now we enter a very important part of the project, which is to write a script that is broascasted every 10 minutes to the VirtualBox console window. The subject im particular requests that the following information is displayed:
+
+• The architecture of your operating system and its kernel version.
+
+• The number of physical processors.
+
+• The number of virtual processors.
+
+• The currently available RAM on your server and its utilization rate as a percentage.
+
+• The currently available storage on your server and its utilization rate as a percentage.
+
+• The current CPU utilization rate as a percentage.
+
+• The date and time of the last reboot.
+
+• Whether LVM is active or not.
+
+• The number of active connections.
+
+• The number of users using the server.
+
+• The IPv4 address of your server and its MAC (Media Access Control) address.
+
+• The number of commands executed with the sudo program.
+
+To that end, we must create a file that holds all the necessary information, named monitoring.sh:
+```bash
+sudo nano /usr/local/bin/monitoring.sh
+```
+
+After the file is created and open (on the same command), we must edit all the parts that allow for the system to fetch the necessary information to showcase to users. For the sake of simplicity, I'll simply illustrate the contents of my monitoring.sh file, and allow anyone trying to replicate the project to edit as you wish, there could be better commands to request that information than the ones here, so feel free to experiment and see ifyou can improve on the file itself. Here's my monitoring.sh:
+
+
+
 
 </details>
 
