@@ -43,7 +43,9 @@ This repository only contains a README and a signature.txt with the SHA-1 of the
 
 <details open>
 <summary><h2>Design Decisions</h2></summary>
-The following section is made to explain each design choice committed to during the execution of the project. First, I'll explain all the design choices themselves then explain the difference between the following choices:<br> 
+The following section is made to explain each design choice committed to during the execution of the project. First, I'll explain all the design choices themselves then explain the difference between the following choices:
+<br>
+<br> 
   ◦ Debian vs Rocky Linux<br>
   ◦ AppArmor vs SELinux<br>
   ◦ UFW vs firewalld<br>
@@ -68,34 +70,95 @@ The following section is made to explain each design choice committed to during 
 
     It prevents any single problem to the system (an attack, a full disk, corruption) to create a chain effect that affects the overall system, by separating into each isolated filesystem, ensuring that full or corrupt volumes don’t affect other filesystems or / (root filesystem). For example, var/log prevents Log floods, /tmp protects against dropped malware or exploitative scripts (if mounted with noexec, which isn't set here) , /home prevents disk wipeouts with excess filled space, /var protects against corrupt databases and caches, and /srv ensures that served data like website files stays apart, can’t fill the system, and can be backed up separately.
 
-    - Choice of partition sizes
-I used the bonus example as a baseline, then decided to leave a large size for /, keeping swap allocation near the RAM size and some extra space for sudo I/O logs in /var/log, to prevent them from becoming filled easily.
-Security policies
-SSH on port 4242, with no root login
-Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so keeping it under a different username adds mroe security, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
-“Deny by default” firewall policy
-Reduces how much point of access attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making acceess more limited. It also ensures the system is secure from forgotten services or misconfigurations.
-Logged sudo commands and restricted secure_path
-Keeping sudo commands recorded by log ensures that system administrators have a clear trail to which user might have executed misconfigurations and know exactly which command was executed, an added layer of accountability. secure_path makes sudo look for programs only in trusted directories, replacing the user's PATH.
-Password rules: expiry, minimum days, complexity
-These settings prevent bots or other malware from finding out passwords by brute force. Expiration dates limit how long passwords that are stolen or reused can be useful, but aging and complexity requirements are what improve security overall. Aging includes ensuring passwords have 2 min day to be maintained so that no cycling back to the old password is allowed, issuing a 7-day warning before the 30-day limit is reached. Complexity adds strength to passwords by limiting how many repeats are allowed, requiring at least 10 characters-long, having at least one uppercase letter, one lowercase letter and one digit, to not include username and that it includes 7 different characters that weren’t on the previous password. The password rules also make the root user to commit to those same password limitations, except for the 7-different character rule.
-User management
-Personal user + sudo instead of working as root
-Back to the previous question, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
-Purpose of the groups (sudo, user42)
-The sudo group is for members that are allowed to use sudo (run commands as root) allowing system-wide installation by administrators. The user42 group is  a separated group required by the subject that is given no special rights. Groups give permissions to many users at once, to facilitate access filtering.
-Services installed
-lighttpd, PHP and MariaDB, and how they work together
-Lighttpd is a web server, MariaDB is a database management system and PHP is an open-code scripting language that runs on the server and generates each page’s HTML to help create websites, like the one set up using lighttpd. So basically, Lighttpd receives HTTP requests, serves files, and hands .php files to PHP through FastCGI (keeps PHP processes running instead of starting a new one for every request), MariaDB, which can be seen as a “fork” of MySQL, stores the site’s content, like users, posts, pages and settings. WordPress is what we use to manage the content that is sent to the website.
-A small descriptor of the relation between these modules can be seen below:
-lighttpd → PHP → MariaDB.
-MariaDB on localhost only, with a dedicated wpuser
-Binding MariaDB to localhost prevents access online that can allow for attacks, and also prevents access to its database remotely. A dedicated wpuser also follows the logic of least privilege: wpuser only has rights on the wordpress database, acting as an added layer of security to prevent bots from reaching anything else other than the database through WordPress.
-fail2ban as the extra service
-From the multiple suggestions I could implement Fail2ban seemed like the most accessible option. As a log-based intrusion prevention service, it allows for an added layer of security by preventing multiple attempts from using the same IP address indefinitely, lowering the chances bots can brute-force into the system. It also watches failed logins, bans the IP via the firewall (3 failures in 10 min equals a 10-min ban), while not needing to open a new port.
-The wall + /dev/pts workaround in monitoring.sh
- On Debian 13, the wall (a Unix/Linux command-line utility that broadcasts a message to the terminals of all logged-in users at the time) gets sessions from systemd-logind instead of utmp, which misses SSH sessions, which is a well-known bug. Adding a /dev/pts workaround is necessary because it allows the script to write directly to each /dev/pts file as root. This allows remote users to see the broadcasted messages without having the VirtualBox console open.
+  - Choice of partition sizes:
+  
+    I used the bonus example as a baseline, then decided to leave a large size for /, keeping swap allocation near the RAM size and some extra space for sudo I/O logs in /var/log, to prevent them from becoming filled easily.
 
+- 🔷 **Security policies**
+
+  - SSH on port 4242, with no root login:
+
+  Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so keeping it under a different username adds moree security, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
+
+  - “Deny by default” firewall policy
+
+  Reduces how much point of access attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making acceess more limited. It also ensures the system is secure from forgotten services or misconfigurations.
+
+  - Logged sudo commands and restricted secure_path:
+
+  Keeping sudo commands recorded by log ensures that system administrators have a clear trail to which user might have executed misconfigurations and know exactly which command was executed, an added layer of accountability. secure_path makes sudo look for programs only in trusted directories, replacing the user's PATH.
+
+  - Password rules: expiry, minimum days, complexity:
+
+These settings prevent bots or other malware from finding out passwords by brute force. Expiration dates limit how long passwords that are stolen or reused can be useful, but aging and complexity requirements are what improve security overall. Aging includes ensuring passwords have 2 min day to be maintained so that no cycling back to the old password is allowed, issuing a 7-day warning before the 30-day limit is reached. Complexity adds strength to passwords by limiting how many repeats are allowed, requiring at least 10 characters-long, having at least one uppercase letter, one lowercase letter and one digit, to not include username and that it includes 7 different characters that weren’t on the previous password. The password rules also make the root user to commit to those same password limitations, except for the 7-different character rule.
+
+- 🔷 **User management**
+
+  - Personal user + sudo instead of working as root:
+
+  Back to the previous question, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
+
+  - Purpose of the groups (sudo, user42):
+
+  The sudo group is for members that are allowed to use sudo (run commands as root) allowing system-wide installation by administrators. The user42 group is  a separated group required by the subject that is given no special rights. Groups give permissions to many users at once, to facilitate access filtering.
+
+- 🔷 **Services installed**
+
+  - lighttpd, PHP and MariaDB, and how they work together:
+
+    Lighttpd is a web server, MariaDB is a database management system and PHP is an open-code scripting language that runs on the server and generates each page’s HTML to help create websites, like the one set up using lighttpd. So basically, Lighttpd receives HTTP requests, serves files, and hands .php files to PHP through FastCGI (keeps PHP processes running instead of starting a new one for every request), MariaDB, which can be seen as a “fork” of MySQL, stores the site’s content, like users, posts, pages and settings. WordPress is what we use to manage the content that is sent to the website. A small descriptor of the relation between these modules can be seen below:
+
+    - lighttpd → PHP → MariaDB.
+
+  - MariaDB on localhost only, with a dedicated wpuser:
+
+  Binding MariaDB to localhost prevents access online that can allow for attacks, and also prevents access to its database remotely. A dedicated wpuser also follows the logic of least privilege: wpuser only has rights on the wordpress database, acting as an added layer of security to prevent bots from reaching anything else other than the database through WordPress.
+
+  - fail2ban as the extra service:
+
+  From the multiple suggestions I could implement Fail2ban seemed like the most accessible option. As a log-based intrusion prevention service, it allows for an added layer of security by preventing multiple attempts from using the same IP address indefinitely, lowering the chances bots can brute-force into the system. It also watches failed logins, bans the IP via the firewall (3 failures in 10 min equals a 10-min ban), while not needing to open a new port.
+
+  - The wall + /dev/pts workaround in monitoring.sh:
+
+  On Debian 13, the wall (a Unix/Linux command-line utility that broadcasts a message to the terminals of all logged-in users at the time) gets sessions from systemd-logind instead of utmp, which misses SSH sessions, which is a well-known bug. Adding a /dev/pts workaround is necessary because it allows the script to write directly to each /dev/pts file as root. This allows remote users to see the broadcasted messages without having the VirtualBox console open.
+
+- **Debian vs Rocky Linux<br>**
+
+  These two operating systems, while both being distributed by Linux, have slight differences in their origins and who their target audience is:
+
+  • **Debian**: Open-source project made by volunteers in 1993. It has over 1000 packages and it is very compatible with Linux systems, like Ubuntu; Packages are .deb files, can be installed with either apt or aptitude interfaces.
+
+  • **Rocky Linux**: A free rebuilt version from Red Hat Enterprise Linux (RHEL). It is used as a commercial distribution that many companies pay for. It was created in 2020 after CentOS. Packages are .rpm files, installed with dnf.
+
+  Their usual tools also differ: Debian typically uses AppArmor and UFW, Rocky uses SELinux and firewalld.
+
+- AppArmor vs SELinux<br>
+
+  Both are Mandatory Access Control (MAC) systems built into the Linux kernel. Normal Linux permissions (owner, group, read/write/execute) can be changed by a file’s owner; MAC adds rules set by the administrator that even root processes must obey. If a program is compromised, the attacker stays limited to what that program was allowed to do. They differ in how they decide what a program may touch.
+
+  • **AppArmor**: Operates using with file paths. Each program gets a readable profile listing what it may access, for example “read /etc/xyz, write /var/log/xyz”. It's simpler to understand and to write into settings.
+
+  • **SELinux**: This one works with labels instead. Every file, process and port carries a security label (a “context”), and the policy states which labels may interact. It's more precise and harder to get around its defenses, but carries much more complex risk: the wrong label can silently block a legitimate program, which we certainly woudn't want in general.
+
+  In short, AppArmor asks where is this file? and SELinux asks what kind of thing is this? That is why moving or renaming a file can sometimes escape an AppArmor rule but not an SELinux one.
+
+- UFW vs firewalld<br>
+
+  Both are front-ends: friendly tools that write the real firewall rules into the Linux kernel’s packet filter, netfilter (configured through nftables). Neither is the firewall itself; they are the controls for it. They differ in how rules are described.
+
+  • UFW (Uncomplicated Firewall) is a simple list of rules, one short command each: allow 4242, deny 80. One machine, one rule set, which suits a single small server.
+
+  • firewalld works with zones: trust levels such as “public”, “home” or “internal”, each with its own allowed services and ports, with network interfaces assigned to zones. It separates runtime rules (active now) from permanent ones (kept after reboot) and can change rules without dropping connections. It is built for machines on several networks or in changing environments.
+
+- VirtualBox vs UTM<br>
+
+  Both are Type 2 hypervisors: applications that run on a normal operating system and create virtual machines. They differ in the platform they are built for.
+  
+  • VirtualBox (by Oracle, open source) runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default.
+
+  • UTM is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests it uses Apple’s own virtualization engine and runs fast; for x86 guests it must emulate the processor with QEMU, which works but is much slower.
+  
+  The subject allows UTM for students who cannot use VirtualBox, which in practice means Apple Silicon Mac users.
 </details>
 
 
