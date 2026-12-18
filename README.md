@@ -392,20 +392,79 @@ sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
 - To include a new rule, right-click on the open window and select "Add new rule"". Copy the following settings:
 
 | Name | Protocol |	Host port |	Guest port |
+| :--- | :--- | :--- | :--- |
 | ssh | TCP | 4241 | 4242 |
+
+- Note: As mentioned, we use two different numbers for host and guest to avoid possible crashes associated with access. To make it easier, just subtract 1 to the host port number, makes it easier to remember.
 
 **Connect from Windows (PowerShell)**:
 ```bash
 ssh jduque-n@localhost -p 4241
 ssh root@localhost -p 4241
-The first logs in; the second must answer Permission denied.
 ```
 
-- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide. Here's an illustration of what to expect:
+- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide.
+
+## 8. UFW firewall
+
+Now we'll proceed with the installation of our respective firewall, which is for this project, UFW:
+```bash
+sudo apt install ufw
+sudo ufw enable
+sudo ufw allow 4242
+sudo ufw status verbose
+```
+
+- What's to be expected: Status: active, default deny (incoming), allow (outgoing), rules for 4242 and 4242 (v6) only (plus 80 once the bonus is installed, chapter 12).
+
+- Here's an illustration of what to expect (ignore the 80 port rule):
 
 <p>
   <img src="born_images/server_port_status.png" alt="Partition layout" width="600">
 </p>
+
+- Now to introduce a practice to test how rules can be altered from the terminal: add and delete a rule;
+```bash
+sudo ufw allow 8080
+sudo ufw status numbered
+sudo ufw delete allow 8080
+```
+
+- The delete and allow 8080 commands removes both the IPv4 and IPv6 rules at once. Deleting by number (sudo ufw delete 3) removes one rule at a time, and the numbers shift after each delete.
+
+From this point in the project, you can now work on a remote SSH session (which is bery helpful because you can't copy-paste commands onto the terminal from Debian directly), in my case I decided to work from a PowerShell terminal. With SSH listening on 4242, the port forwarded and the UFW allowing it, open a remote SSH session with this command: ```ssh username@localhost -p 4241``` (host number, not guest), and run the remaining chapters from there (copy-paste works now!). Chapters 1 to 8 can only be done in the VirtualBox window, until the firewall is configured.
+
+## 9. Password policy
+
+**Aging (future users)**:
+
+We then proceed with adding aging restrictions to any future passwords, by telling howl ong to the passwords last until having to be replaced, a minimum of days they can't be altered after assigning, and when a certain number of days are left to alter does it send a warning message to do so. First, we open the file:
+
+```bash
+sudo nano /etc/login.defs
+```
+
+On that file's nano editor window, set/add the following lines (don't erase anything!):
+PASS_MAX_DAYS	30
+PASS_MIN_DAYS	2
+PASS_WARN_AGE	7
+Aging (existing users)
+sudo chage -M 30 -m 2 -W 7 jduque-n
+sudo chage -M 30 -m 2 -W 7 root
+sudo chage -l jduque-n
+sudo chage -l root
+Strength
+sudo apt install libpam-pwquality
+sudo nano /etc/pam.d/common-password
+The pam_pwquality.so line becomes one single line:
+password	requisite			pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root
+Check:
+grep "^PASS_" /etc/login.defs
+grep pwquality /etc/pam.d/common-password
+Change both passwords (required after configuring the policy):
+passwd
+sudo passwd root
+Weak passwords are refused with a reason (BAD PASSWORD: ...).
 
 </details>
 
