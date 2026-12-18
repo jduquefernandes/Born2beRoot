@@ -78,29 +78,29 @@ The following section is made to explain each design choice committed to during 
 
   - SSH on port 4242, with no root login:
 
-  Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so keeping it under a different username adds moree security, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
+    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so keeping it under a different username adds moree security, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
 
   - “Deny by default” firewall policy
 
-  Reduces how much point of access attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making acceess more limited. It also ensures the system is secure from forgotten services or misconfigurations.
+    Reduces how much point of access attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making acceess more limited. It also ensures the system is secure from forgotten services or misconfigurations.
 
   - Logged sudo commands and restricted secure_path:
 
-  Keeping sudo commands recorded by log ensures that system administrators have a clear trail to which user might have executed misconfigurations and know exactly which command was executed, an added layer of accountability. secure_path makes sudo look for programs only in trusted directories, replacing the user's PATH.
+    Keeping sudo commands recorded by log ensures that system administrators have a clear trail to which user might have executed misconfigurations and know exactly which command was executed, an added layer of accountability. secure_path makes sudo look for programs only in trusted directories, replacing the user's PATH.
 
   - Password rules: expiry, minimum days, complexity:
 
-These settings prevent bots or other malware from finding out passwords by brute force. Expiration dates limit how long passwords that are stolen or reused can be useful, but aging and complexity requirements are what improve security overall. Aging includes ensuring passwords have 2 min day to be maintained so that no cycling back to the old password is allowed, issuing a 7-day warning before the 30-day limit is reached. Complexity adds strength to passwords by limiting how many repeats are allowed, requiring at least 10 characters-long, having at least one uppercase letter, one lowercase letter and one digit, to not include username and that it includes 7 different characters that weren’t on the previous password. The password rules also make the root user to commit to those same password limitations, except for the 7-different character rule.
+    These settings prevent bots or other malware from finding out passwords by brute force. Expiration dates limit how long passwords that are stolen or reused can be useful, but aging and complexity requirements are what improve security overall. Aging includes ensuring passwords have 2 min day to be maintained so that no cycling back to the old password is allowed, issuing a 7-day warning before the 30-day limit is reached. Complexity adds strength to passwords by limiting how many repeats are allowed, requiring at least 10 characters-long, having at least one uppercase letter, one lowercase letter and one digit, to not include username and that it includes 7 different characters that weren’t on the previous password. The password rules also make the root user to commit to those same password limitations, except for the 7-different character rule.
 
 - 🔷 **User management**
 
   - Personal user + sudo instead of working as root:
 
-  Back to the previous question, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
+    Back to the previous question, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
 
   - Purpose of the groups (sudo, user42):
 
-  The sudo group is for members that are allowed to use sudo (run commands as root) allowing system-wide installation by administrators. The user42 group is  a separated group required by the subject that is given no special rights. Groups give permissions to many users at once, to facilitate access filtering.
+    The sudo group is for members that are allowed to use sudo (run commands as root) allowing system-wide installation by administrators. The user42 group is  a separated group required by the subject that is given no special rights. Groups give permissions to many users at once, to facilitate access filtering.
 
 - 🔷 **Services installed**
 
@@ -112,15 +112,15 @@ These settings prevent bots or other malware from finding out passwords by brute
 
   - MariaDB on localhost only, with a dedicated wpuser:
 
-  Binding MariaDB to localhost prevents access online that can allow for attacks, and also prevents access to its database remotely. A dedicated wpuser also follows the logic of least privilege: wpuser only has rights on the wordpress database, acting as an added layer of security to prevent bots from reaching anything else other than the database through WordPress.
+    Binding MariaDB to localhost prevents access online that can allow for attacks, and also prevents access to its database remotely. A dedicated wpuser also follows the logic of least privilege: wpuser only has rights on the wordpress database, acting as an added layer of security to prevent bots from reaching anything else other than the database through WordPress.
 
   - fail2ban as the extra service:
 
-  From the multiple suggestions I could implement Fail2ban seemed like the most accessible option. As a log-based intrusion prevention service, it allows for an added layer of security by preventing multiple attempts from using the same IP address indefinitely, lowering the chances bots can brute-force into the system. It also watches failed logins, bans the IP via the firewall (3 failures in 10 min equals a 10-min ban), while not needing to open a new port.
+    From the multiple suggestions I could implement Fail2ban seemed like the most accessible option. As a log-based intrusion prevention service, it allows for an added layer of security by preventing multiple attempts from using the same IP address indefinitely, lowering the chances bots can brute-force into the system. It also watches failed logins, bans the IP via the firewall (3 failures in 10 min equals a 10-min ban), while not needing to open a new port.
 
   - The wall + /dev/pts workaround in monitoring.sh:
 
-  On Debian 13, the wall (a Unix/Linux command-line utility that broadcasts a message to the terminals of all logged-in users at the time) gets sessions from systemd-logind instead of utmp, which misses SSH sessions, which is a well-known bug. Adding a /dev/pts workaround is necessary because it allows the script to write directly to each /dev/pts file as root. This allows remote users to see the broadcasted messages without having the VirtualBox console open.
+    On Debian 13, the wall (a Unix/Linux command-line utility that broadcasts a message to the terminals of all logged-in users at the time) gets sessions from systemd-logind instead of utmp, which misses SSH sessions, which is a well-known bug. Adding a /dev/pts workaround is necessary because it allows the script to write directly to each /dev/pts file as root. This allows remote users to see the broadcasted messages without having the VirtualBox console open.
 
 - **Debian vs Rocky Linux<br>**
 
