@@ -184,22 +184,213 @@ The following section is made to explain each design choice committed to during 
 
 For this entire chapter, I will include all the steps, commands and formulations that permitted me to execute this project successfully. To note that these is not to be followed exactly as indicated if you have posterior knowledge on VMs that might be more functional to each user. Feel free to pck up on these instruction and update them if it makes your Virtual Machine more to your liking.
 
-### 1. Creating the VM in VirtualBox
-  Windows prerequisites
+## 1. Creating the VM in VirtualBox
+
+ ### Windows prerequisites:
+  
   • Virtualization (AMD-V / SVM) enabled in the BIOS: Task Manager → Performance → CPU shows “Virtualization: Enabled”.
-  • If systeminfo reports “A hypervisor has been detected”, VirtualBox runs in slow mode. Optionally turn off Core isolation → Memory integrity, and untick Hyper-V / Virtual Machine Platform / Windows Hypervisor Platform in “Turn Windows features on or off”, then reboot.
-  • Install VirtualBox (same or close version to the one at 42). Download the Debian 13 netinst ISO (amd64). Do not open the ISO.
-  New VM (Nova)
+
+  • If systeminfo reports “A hypervisor has been detected”, VirtualBox runs in slow mode. To avoid slowing down, turn off Core isolation → Memory integrity, and untick Hyper-V / Virtual Machine Platform / Windows Hypervisor Platform in “Turn Windows features on or off”, then reboot.
+
+  • Install VirtualBox (same or close version to the one at 42). Download the Debian 13 netinst ISO (amd64). Do not open the ISO, just save the download on an accessible folder and select when booting up VirtualBox.
+
+### New VM (Debian OS):
+
   • Name: Born2BeRoot; ISO: the Debian netinst; type Linux / Debian 64-bit
+
   • Skip unattended installation (otherwise VirtualBox installs Debian with default, unencrypted partitions)
+
   • Base memory 2048 MB, 2 CPUs, EFI unticked
+
   • Disk: 30.8 GB, VDI, dynamically allocated
-  Useful VM window keys (right Ctrl = host key)
+
+### Useful VM window keys (right Ctrl = host key):
+
   • Right Ctrl: release keyboard/mouse from the VM
-  •  Right Ctrl + F: full screen on/off
-  • Right Ctrl + C: scaled mode
+
+  • Right Ctrl + F: full screen on/off
+
+  • Right Ctrl + C: scaled 
+
   • Right Ctrl + Home: VirtualBox menu
 
+### 2. Installing Debian 13
+
+Open the VM program and select your options for your preferences (language, country, etc) The following information is an example of my installation:
+
+  1.  Boot menu: Install (text installer)
+  2.  Language: English
+  3.  Location: other → Europe → Portugal
+  4.  Locale: United States – en_US.UTF-8
+  5.  Keyboard: Portuguese
+  6.  Hostname: jduque-n42 (or any other, username42)
+  7.  Domain name: empty
+  8.  Root password: a strong password (never leave it blank, or root gets disabled!)
+  9.  Full name: anything
+  10.  Username: jduque-n (username)
+  11.  User password: Anything (as long as you remember it or note it down)
+  12.  Time zone: Lisbon (or Paris, Warsaw, etc...)
+
+  Stop at Partition disks. We'll continue on Chapter 3.
+
+### 3. Partitioning: encrypted LVM
+
+The installer counts in decimal GB, lsblk in binary GiB, so sizes are typed converted (10.7G in the installer = 10G in lsblk).
+
+Real partitions:
+
+1.  Partitioning method: Manual
+2.  Select disk sda → Yes, create an empty partition table
+3.  FREE SPACE → new partition: 525M, Primary, Beginning, Ext4, mount point /boot
+4.  Remaining FREE SPACE → new partition: max, Logical, DO NOT MOUNT!
+
+Encryption configuration:
+6.  Configure encrypted volumes → Yes → Create encrypted volumes → select /dev/sda5 → Finish
+7.  Erase data: Yes (or Cancel to skip on a new disk). Doesn't matter anyways, it's empty from the start.
+8.  Encryption passphrase, twice
+
+LVM:
+
+8.  Configure the Logical Volume Manager → Yes
+9.  Create volume group LVMGroup on /dev/mapper/sda5_crypt
+10.  Create 7 logical volumes in LVMGroup:
+
+| Name | Size assigned | Use as | Mount point |
+| :---- | :---- | :---- | :---- |
+| root | 10.7G | Ext4 | / (exactly like that) |
+| swap | 2.5G | swap area | none (_) [make sure there's nothing on the box, period!)|
+| home | 5.4G	| Ext4 | /home |
+| var |	3.2G | Ext4 | /var |
+| srv |	3.2G | Ext4 | /srv |
+| tmp	| 3.2G | Ext4 |	/tmp |
+| var-log |	remaining (approx. 4.3G on my end, but check on yours) | Ext4 |	Enter it manually: /var/log |
+
+12.  Finish LVM, then set each volume’s “Use as” and mount point (its #1 line) as in the table
+13.  Finish partitioning and write changes to disk → Yes
+
+## 4. Finishing the install and first checks
+
+1.  Scan extra installation media: No
+2.  Package manager mirror: Your country → deb.debian.org, no proxy
+3.  Package usage survey: No
+4.  Software selection: untick the desktop environment and GNOME, untick SSH server (installed later), keep standard system utilities
+5.  Install GRUB on the primary drive: Yes → /dev/sda
+6.  Installation complete → Continue (the VM reboots)
+
+After reboot: type the encryption passphrase, log in as jduque-n (username), then check the layout:
+```bash
+lsblk
+```
+Should look identical to the image of the partitions in the Description chapter!
+
+Update the system (as root via su - until sudo is installed, chapter 6):
+
+```bash
+apt update
+apt upgrade
+```
+
+## 5. Hostname
+The hostname must be the login followed by 42: username42.
+
+```bash
+sudo hostnamectl set-hostname username42
+sudo nano /etc/hosts
+```
+
+In /etc/hosts, set the 127.0.1.1 line to:
+```bash
+127.0.1.1       username42
+```
+
+Check, then reboot so the login prompt shows the new name:
+```bash
+cat /etc/hostname
+cat /etc/hosts
+sudo reboot
+```
+(Before sudo exists, run the same commands as root after su -, without sudo.)
+
+## 6. sudo, groups and strict sudo rules
+
+**Install sudo and set up the groups (as root: su -)**:
+```bash
+apt update
+apt install sudo
+usermod -aG sudo username
+groupadd user42
+usermod -aG user42 username
+groups username
+```
+**Log out and back in (exit twice), then test**:
+```bash
+sudo whoami
+getent group sudo user42
+```
+
+- whoami prints root; both groups should list username.
+
+**Setting up password strict rules**:
+```bash
+sudo mkdir -p /var/log/sudo
+sudo visudo -f /etc/sudoers.d/sudo_config
+```
+
+**Contents of /etc/sudoers.d/sudo_config**:
+```bash
+Defaults	passwd_tries=3
+Defaults	badpass_message="Wrong password, try again!"
+Defaults	logfile="/var/log/sudo/sudo.log"
+Defaults	log_input
+Defaults	log_output
+Defaults	iolog_dir="/var/log/sudo"
+Defaults	requiretty
+Defaults	secure_path="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin"
+```
+
+**Testing if the configurations were accepted**:
+```bash
+sudo -k
+sudo whoami
+sudo cat /var/log/sudo/sudo.log
+sudo sudoreplay -d /var/log/sudo -l
+```
+
+- Three wrong password prompts should show the custom message, then sudo stops; the log lists each command then stores it in the folder.
+
+## 7. SSH on port 4242
+
+Now it's time to regiter our SSH for the host and the guest access points:
+```bash
+sudo apt install openssh-server
+sudo nano /etc/ssh/sshd_config
+```
+
+- In sshd_config, uncomment and change (remove the #):
+```bash
+Port 4242
+PermitRootLogin no
+```
+
+- Shutdown the VM on its terminal using ```sudo poweroff```, reboot and check:
+```bash
+sudo systemctl restart ssh
+sudo systemctl status ssh --no-pager
+sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
+```
+
+- If successful, config status should show ```active (running)``` and ```Server listening on 0.0.0.0 port 4242```.
+
+**VirtualBox port forwarding (Settings → Network → Adapter 1 (NAT) → Advanced → Port Forwarding):**:
+
+- The window should look like this (ignore the other rules already in place, that's from my completed project)
+
+| Name | Protocol |	Host port |	Guest port |
+ssh	TCP	4241	4242
+Connect from Windows (PowerShell)
+ssh jduque-n@localhost -p 4241
+ssh root@localhost -p 4241
+The first logs in; the second must answer Permission denied.
 
 </details>
 
