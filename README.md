@@ -857,6 +857,84 @@ sha1sum Born2BeRoot.vdi
 
 <details open>
 <summary><h2>Evaluation</h2></summary>
+This next section includes several commands to test if the VM can provide all the necessary information about its specifications. Feel free to test them out!
+Run these over SSH (or in the VirtualBox window) to confirm everything is in place. Each line says what you should see.
+
+**System**:
+```bash
+head -n 2 /etc/os-release        # Debian GNU/Linux 13 (trixie)
+uname -a                         # kernel and architecture
+hostnamectl                      # hostname jduque-n42
+dpkg -l | grep -E "xorg|gnome|wayland"   # nothing: no graphical interface
+```
+
+**Partitions and encryption**:
+```bash
+lsblk                            # sda5_crypt and the 7 LVMGroup volumes
+sudo cryptsetup status sda5_crypt   # LUKS, active
+```
+
+**Users and groups**:
+```bash
+groups jduque-n                  # includes sudo and user42
+getent group sudo user42         # both list jduque-n
+getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 {print $1}'   # human users only
+```
+
+**sudo**:
+```bash
+sudo cat /etc/sudoers.d/sudo_config   # the 8 Defaults lines
+sudo ls /var/log/sudo                 # sudo.log, seq, 00
+sudo tail -n 5 /var/log/sudo/sudo.log # last logged commands
+```
+
+**SSH**:
+```bash
+sudo systemctl status ssh --no-pager  # active (running), port 4242
+sudo ss -tlnp | grep ssh              # listening on 4242
+sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config   # 4242, no
+```
+
+Impportant: From PowerShell, ```ssh root@localhost -p 4241``` must be refused!!
+**Firewall**:
+```bash
+sudo ufw status verbose          # active, deny incoming, 4242 and 80 only
+systemctl is-enabled ufw         # enabled
+```
+
+**Password policy**:
+```bash
+grep "^PASS_" /etc/login.defs                  # 30, 2, 7
+sudo chage -l jduque-n                         # max 30, min 2, warning 7
+sudo chage -l root                             # same
+grep pwquality /etc/pam.d/common-password      # the strength rules line
+```
+
+**AppArmor**:
+```bash
+sudo aa-status | head -n 3       # module loaded, profiles in enforce mode
+systemctl is-enabled apparmor    # enabled
+```
+
+**Script and cron**:
+```bash
+ls -l /usr/local/bin/monitoring.sh   # -rwxr-xr-x (executable)
+sudo crontab -u root -l | tail -2    # @reboot and */10 lines
+systemctl is-enabled cron            # enabled
+sudo /usr/local/bin/monitoring.sh    # prints the 12-line report
+```
+
+**Bonus services**:
+```bash
+dpkg -l | grep -E "apache|nginx"               # nothing: both forbidden
+systemctl is-active lighttpd mariadb fail2ban   # active x3
+systemctl is-enabled lighttpd mariadb fail2ban  # enabled x3
+sudo mariadb -e "SHOW DATABASES;"              # includes wordpress
+sudo fail2ban-client status sshd                # the sshd jail
+```
+
+In Windows, http://localhost:8080 should show the WordPress site.
+After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active ssh lighttpd mariadb fail2ban apparmor``` and ```sudo /usr/local/bin/monitoring.sh``` prove that everything starts on its own.
 </details>
 
 <details open>
