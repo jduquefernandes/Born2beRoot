@@ -552,7 +552,41 @@ After the file is created and open (on the same command), we must edit all the p
   <img src="born_images/monitoring_file.png" alt="Partition layout" width="600">
 </p>
 
-After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every minute. The usbject however requires it to broadcast every 10 minutes.
+Before the Debian 13 version was launched, the ```wall``` utility used to find sessions through utmp file, but now it finds them using systemd-logind, which misses remote SSH terminals, so only the VirtualBox console can read it, but not other terminals. In order to work around it, a function was added to the end of the monitoring.sh file:
+
+```bash
+wall "$msg"
+for file in /dev/pts/[0-9]*; do
+	[ "$file" = "$(tty)" ] && continue
+	echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null
+done
+```
+
+- **How does it work**:
+  -```wall "$msg"```: Broadcasts the report the normal way. On Debian 13 that reaches the console only. Kept because it's what the subject asks for, and it covers tty1.
+
+  -```for file in /dev/pts/[0-9]*; do"```: Every SSH session gets a pseudo-terminal, which Linux represents as a file: /dev/pts/0, /dev/pts/1... The pattern [0-9]* matches every name starting with a digit, which is all the open terminals. It skips /dev/pts/ptmx, a special control file that isn't a terminal. The loop repeats the next lines once for each terminal, putting its path in $file.
+
+  -```[ "$file" = "$(tty)" ] && continue"```: $(tty) is the terminal running the script right now; [ ... = ... ] tests whether the two paths are equal; && continue: if they are, skip to the next terminal; Why is this part important? R: When you run the script with sudo from PowerShell, wall already prints the message in your own terminal. Without this line you'd get it twice. Under cron there's no terminal, so tty prints "not a tty", which never matches, and every terminal gets the message;
+
+  -```echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null"```: echo "$msg" outputs the report; | sed 's/$/\r/' adds a carriage return (\r, "go back to the start of the line") at the end of every line ($). Without it, the lines come out as a staircase, each one starting where the previous one ended, because that terminal only moves down on a newline and doesn't go back to the left; > "$file" writes the result into the terminal file, which makes it appear on that person's screen. Only root can write into other users' terminals, which is why cron runs it as root; 2>/dev/null throws away error messages, for example if a session closed while the loop was running
+
+  -```done"```: Ends the whole loop
+
+So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display. correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
+
+```bash
+sudo chmod +x /usr/local/bin/monitoring.sh
+sudo /usr/local/bin/monitoring.sh
+```
+
+If it works properly, you should get the following broadcast on your VirtualBox console:
+
+<p>
+  <img src="born_images/broadcast_message.png" alt="Partition layout" width="600">
+</p>
+
+After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every minute. The subject guidelines, however, require it to broadcast every 10 minutes.
 
 </details>
 
