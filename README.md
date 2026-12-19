@@ -16,6 +16,7 @@
 ## Summary
 
 - [Description](#description)
+- [Design Decisions](#design_decisions)
 - [Instructions](#instructions)
 - [Evaluation](#evaluation)
 - [Resources](#resources)
@@ -23,11 +24,11 @@
 <details open>
 <summary><h2>Description</h2></summary>
 
-This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access. any computer user can generate their own virtual machine with the right software. For this porject, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), withn o specificc graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified envcrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that defined which users can login the system and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
+This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access. any computer user can generate their own virtual machine with the right software. For this porject, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), with no specific graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified envcrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that decides who can run commands as root and under which rules, and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
 
 This project also included the completion of the extra assignments, which included:
 
-- Optimized encryption of LVM with this specific format:
+- Optimized encryption of LVM → the bonus partition layout:
 
 <p>
   <img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
@@ -79,7 +80,7 @@ The following section is made to explain each design choice committed to during 
 
   - SSH on port 4242, with no root login:
 
-    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so keeping it under a different username adds moree security, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
+    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so disabling root login also forces bots to also having find out the correct username, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
 
   - “Deny by default” firewall policy
 
@@ -125,11 +126,11 @@ The following section is made to explain each design choice committed to during 
 
 - **Debian vs Rocky Linux**:
 
-  These two operating systems, while both being distributed by Linux, have slight differences in their origins and who their target audience is:
+  These two operating systems, while both being Linux distributions, have slight differences in their origins and who their target audience is:
 
-  • **Debian**: Open-source project made by volunteers in 1993. It has over 1000 packages and it is very compatible with Linux systems, like Ubuntu; Packages are .deb files, can be installed with either apt or aptitude interfaces.
+  • **Debian**: Open-source project made by volunteers in 1993. It has at least 10000 packages and it is the basis of Ubuntu; Packages are .deb files, can be installed with either apt or aptitude interfaces.
 
-  • **Rocky Linux**: A free rebuilt version from Red Hat Enterprise Linux (RHEL). It is used as a commercial distribution that many companies pay for. It was created in 2020 after CentOS. Packages are .rpm files, installed with dnf.
+  • **Rocky Linux**: A free rebuilt version from Red Hat Enterprise Linux paid-version, RHEL. It is used as a commercial distribution that many companies pay for. It was created in 2020 when CentOS was discontinued. Packages are .rpm files, installed with dnf.
 
   Their usual tools also differ: Debian typically uses AppArmor and UFW, Rocky uses SELinux and firewalld.
 
@@ -163,7 +164,7 @@ The following section is made to explain each design choice committed to during 
 
   Both are Type 2 hypervisors: applications that run on a normal operating system and create virtual machines. They differ in regards to the platform that each were designed to operate in.
   
-  • **VirtualBox** (by Oracle, open source): This VM runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default VM to work with.
+  • **VirtualBox** (by Oracle, open source): This type 2 hypervisor runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default hypervisor to work with.
 
   • **UTM**: It is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests, it uses Apple’s own virtualization engine and ususally runs faster than VirtualBox; for x86 guests it must emulate the processor with QEMU, which works but makes it slower than usual.
   
@@ -176,7 +177,7 @@ The following section is made to explain each design choice committed to during 
   | Package manager | apt | aptitude | **Why apt**: I used apt because it's Debian's default package manager, it covered everything the project needed without dependency conflicts, and installing aptitude would have added software the server doesn't need, which goes against the project’s request of not adding unnecessary services. |
   | Security module | AppArmor | SELinux | **Why AppArmor**: Considering that Debian enables AppArmor by default and the subject requires it to be running at startup, it makes it much easier to maintain the same dependencies towards their defaulted modules, instead of complicating things having to resolve ways to generate additional rules for different modules. |
   | Firewall | UFW | firewalld | **Why UFW**: it is Debian’s usual choice. Each rule is one short command, and this server only needs to “deny everything incoming, allow 4242 and 80”. |
-  | Virtualization | VirtualBox | UTM | **Why VirtualBox**: Most home computers run Windows on an AMD (x86) processor, and the 42 computers use VirtualBox, so the same VM can be built at home and evaluated on site. |
+  | Virtualization | VirtualBox | UTM | **Why VirtualBox**: Most home computers and laptops run Windows on an AMD (x86) processor, and the 42 computers use VirtualBox, so the same VM can be built at home and evaluated on site. |
 
 </details>
 
@@ -331,7 +332,7 @@ getent group sudo user42
 
 - whoami prints root; both groups should list username.
 
-**Setting up password strict rules**:
+**Setting up password strict sudo rules**:
 ```bash
 sudo mkdir -p /var/log/sudo
 sudo visudo -f /etc/sudoers.d/sudo_config
@@ -373,7 +374,7 @@ Port 4242
 PermitRootLogin no
 ```
 
-- Shutdown the VM on its terminal using ```sudo poweroff```, reboot and check:
+- Restart the terminal to apply changes:
 ```bash
 sudo systemctl restart ssh
 sudo systemctl status ssh --no-pager
@@ -485,7 +486,7 @@ sudo apt install libpam-pwquality
 sudo nano /etc/pam.d/common-password
 ```
 
-With the file open, we must introduce all the configrations in a single line inside the pam_pwquality.so file:
+With the file open, we must introduce all the configrations in common-password, replace the existing pam_pwquality.so line with this one:
 
 ```bash
 password	requisite			pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root
@@ -587,7 +588,7 @@ If it works properly, you should get the following broadcast on your VirtualBox 
   <img src="born_images/broadcast_message.png" alt="Partition layout" width="600">
 </p>
 
-After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every minute. The subject guidelines, however, require it to broadcast every 10 minutes.
+After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every 10 minutes as according to the subject guidelines.
 
 First, we must edit the crontab file, to introduce a periodic broadcast:
 
@@ -624,8 +625,8 @@ systemctl is-enabled cron
 To stop and restart the cron broadcast at will, respectfully:
 
 ```bash
-systemctl stop cron
-systemctl start cron
+sudo systemctl stop cron
+sudo systemctl start cron
 ```
 
 **At this point, the mandatory part of the Vm assembly is over, the next chapters will cover the remaining extra installations to add to oyur system.**
@@ -640,7 +641,7 @@ sudo ufw allow 80
 sudo ufw status
 ```
 
-In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears. Should appear nothing other than the webpage's domain name.
+In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears. You should see the lighttpd's the placeholder page.
 
 **Installation of PHP (never insert the command ```apt install php``` otherwise Apache gets installed as well, which is explicitely forbidden!!!)**
 
@@ -650,17 +651,17 @@ sudo lighty-enable-mod fastcgi fastcgi-php
 sudo systemctl restart lighttpd
 ```
 
-Test the previous link to see if it opens, then delete the test page:
+Test the previous link to see if it opens:
 
 ```bash
 sudo nano /var/www/html/info.php
 ```
 
-Its content should show: <?php phpinfo(); ?>. Afterwards, to confirm that it is deleted, open http://localhost:8080/info.php (a “PHP Version 8.4” page), then:
+Follow these instructions now:
 
-```bash
-sudo rm /var/www/html/info.php
-```
+1. Create ```info.php``` with ```<?php phpinfo(); ?>```
+2. Open ```http://localhost:8080/info.php```: you see the PHP Version 8.4 page
+3. Delete the file with ```sudo rm /var/www/html/info.php```
 
 It should show a 404 Error after, confirming deletion.
 
@@ -692,9 +693,9 @@ As you install MariaDB using ```sudo mariadb-secure-installation```, a script po
 sudo mariadb
 ```
 
-This command triggers the MariaDB monitor, which uses SQL language to code. The following instructions are to be followed as written even with uppercase leeters, which are sensitive-used in SQL coding language. Write the following commands on MariaDB:
+This command triggers the MariaDB monitor, which uses SQL language to code. The following instructions are to be followed as written even with uppercase letters. Write the following commands on MariaDB:
 
-```bash
+```sql
 CREATE DATABASE wordpress;
 CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'YourStrongPassword';
 GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
@@ -717,7 +718,7 @@ wordpress should be in the list. No firewall port should be opened: MariaDB only
 
 ## 14. Bonus: WordPress
 
-This method prevents downloading large amounts of data, by extracting them from compressed folders. To download and unpack the packages for WordPress:
+To download the compressed archives and unpack the packages for WordPress:
 
 ```bash
 cd /tmp
@@ -757,13 +758,13 @@ define( 'DB_PASSWORD', 'your wpuser password' );
 define( 'DB_HOST', 'localhost' );
 ```
 
-Save and close the file, then follow the next command to obtain the missing settings associated with the lines that start with 'AUTH_KEY' and 'NONCE_sALT'
+Before closing the file, run this command on a second terminal with the same remote SSH access: 
 
 ```bash
 wget -qO- https://api.wordpress.org/secret-key/1.1/salt/
 ```
 
-Copy every one of those lines and paste them on top of the ones found on the wp-config.php file:
+Copy every one of those lines and paste them on top of the ones found on the wp-config.php file (first terminal):
 
 ```bash
 define('AUTH_KEY',  __);
@@ -794,7 +795,7 @@ sudo apt install fail2ban
 sudo nano /etc/fail2ban/jail.local
 ```
 
-Paste these lines onto the file (check the spelling of port, must match the host port number):
+Paste these lines onto the file (check the spelling of port, must match the guest port number):
 
 ```bash
 [sshd]
@@ -844,15 +845,30 @@ Freeze the VM on the computer (this method is for the case that the VM was build
 ```bash
 certutil -hashfile Born2BeRoot.vdi sha1
 ```
-This string indicates if the VM was modified after it was closed subsequent times, guaranteeing that it doesn't change between evaluations.
+This hash string changes if the disk is modified, so by extracting it again proves that the VM wasn't touched after submission.
 5.  Note the 40 characters down on a paper or note and copy the whole VM folder to an USB drive (must have exFAT filesystem defaulted, need at least 30 GB for a project of this size)
 At 42:
 1.  Copy the folder into sgoinfre:
+```bash
 rsync -ah --progress /path/to/usb/Born2BeRoot ~/sgoinfre/
+```
 2.  VirtualBox → Machine → Add → Born2BeRoot.vbox (never Import). Don’t start it.
 3.  Compute the hash:
+```bash
 sha1sum Born2BeRoot.vdi
+```
 4.  Put those 40 characters alone in signature.txt, and confirm with the original signature.
+5.  Commit and push signature.txt in to the repository
+
+**Each evaluation (snapshot cycle)**:
+Wait for every step to finish before starting the next one:
+1.  VM off → take a snapshot
+2.  Start the VM, do the evaluation, ```sudo poweroff```
+3.  Restore the snapshot (decline saving the current state)
+4.  Delete the snapshot
+5.  ```sha1sum Born2BeRoot.vdi``` must still match signature.txt
+If the hash ever changes, copy the clean folder back from the USB drive.
+
 
 </details>
 
@@ -965,7 +981,7 @@ I used Claude (Anthropic, paid version) to help understand system architecture, 
 
 - understand the LVM concepts (Physical Volumes, Volume Groups and Logical Volumes), how they are shown in the OS, how to see them.
 - helped me find the information to fill in the discussion topics: Debian vs Rocky Linux; apt vs aptitude; AppArmor vs SELinux; UFW vs firewalld; VirtualBox vs UTM
-- understand why the host and guest acccess points in the SSH should not have the same value (4241, 4242; 80, 8080);
+- understand why the host and guest acccess points in the SSH should not have the same value (4241, 4242; 8080, 80);
 - provided me with the necessary knowledge on how to elaborate my monitoring.sh script
 - help me list all the necessary concepts to learn about this project
 - proofread and structure this README.
