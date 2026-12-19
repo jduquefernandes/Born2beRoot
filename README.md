@@ -575,7 +575,7 @@ done
 
   ```done```: Ends the whole loop
 
-So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display. correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
+So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display it correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
 
 ```bash
 sudo chmod +x /usr/local/bin/monitoring.sh
@@ -603,7 +603,7 @@ Add the following lines at the bottom of the file:
 */10 * * * * /usr/local/bin/monitoring.sh
 ```
 
-The whole file should like this at the end:
+The whole file should look like this at the end:
 
 <p>
   <img src="born_images/crontab_file.png" alt="Crontab File Content" width="600">
@@ -622,14 +622,14 @@ sudo crontab -u root -l
 systemctl is-enabled cron
 ```
 
-To stop and restart the cron broadcast at will, respectfully:
+To stop and restart the cron broadcast at will, respectively:
 
 ```bash
 sudo systemctl stop cron
 sudo systemctl start cron
 ```
 
-**At this point, the mandatory part of the Vm assembly is over, the next chapters will cover the remaining extra installations to add to oyur system.**
+**At this point, the mandatory part of the VM assembly is over, the next chapters will cover the remaining extra installations to add to your system.**
 
 ## 12. Bonus: lighttpd and PHP
 
@@ -643,7 +643,7 @@ sudo ufw status
 
 In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears.
 
-**Installation of PHP (never insert the command ```apt install php``` otherwise Apache gets installed as well, which is explicitely forbidden!!!)**
+**Installation of PHP (never insert the command ```apt install php``` otherwise Apache gets installed as well, which is explicitly forbidden!!!)**
 
 ```bash
 sudo apt install php-cgi php-mysql
@@ -671,7 +671,7 @@ sudo mariadb-secure-installation
 
 Using -secure-installation hardens a fresh MariaDB: it removes anonymous users and the test database, and blocks remote root login. Root keeps unix_socket authentication, so only the system's root (through sudo) can administer the database.
 
-As you install MariaDB using ```sudo mariadb-secure-installation```, a script pops up with a series of questions. Here are the expected responses to what is asked, and the reason to take them:
+When you run MariaDB using ```sudo mariadb-secure-installation```, a script pops up with a series of questions. Here are the expected responses to what is asked, and the reason to take them:
 
 | Question | Answer | Reason |
 | :--- | :--- | :--- |
@@ -721,7 +721,7 @@ wget https://wordpress.org/latest.tar.gz
 tar -xzf latest.tar.gz
 ```
 
-It has to be done this way because ```apt``` commands don't work to install WordPress. Afterwards, we have to mode their contents into the document root directory:
+It has to be done this way because ```apt``` commands don't work to install WordPress. Afterwards, we have to move their contents into the document root directory:
 
 ```bash
 sudo mv /tmp/wordpress/* /var/www/html/
@@ -783,7 +783,7 @@ Open ```http://localhost:8080``` → language → fill in site title, admin user
 
 ## 15. Bonus: fail2ban
 
-For the very last part of the project's extra modules, we now proceed to install Fail2ban, which protects against spamming attacks. After the instillation, we then open the configuration file in which we'll define how the module will block attacks:
+For the very last part of the project's extra modules, we now proceed to install Fail2ban, which protects against brute-force login attempts. After the installation, we then open the configuration file in which we'll define how the module will block attacks:
 
 ```bash
 sudo apt install fail2ban
@@ -832,7 +832,7 @@ sudo fail2ban-client set sshd unbanip 10.0.2.2
 
 ## 16. Signature, transfer to 42 and the evaluation cycle:
 
-Freeze the VM on the computer (this method is for the case that the VM was build outside of 42 school computers):
+Freeze the VM on the computer (this method is for the case that the VM was built outside of 42 school computers):
 1.  Delete any test users or groups, then write history -c && history -w on the terminal to confirm nothing remains from the log 
 2.  ```sudo poweroff```, and wait until it's powered off
 3.  Check the Snapshots (view should show only Current State)
@@ -907,7 +907,7 @@ sudo ss -tlnp | grep ssh              # listening on 4242
 sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config   # 4242, no
 ```
 
-Impportant: From PowerShell, ```ssh root@localhost -p 4241``` must be refused!!
+Important: From PowerShell, ```ssh root@localhost -p 4241``` must be refused!!
 **Firewall**:
 ```bash
 sudo ufw status verbose          # active, deny incoming, 4242 and 80 only
@@ -957,18 +957,18 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 | [Born2BeRoot Guide](https://noreply.gitbook.io/born2beroot) | Unknown | A step-by-step detailed guide through creating and configuring your first server using VirtualBox and Debian. |
 | [Kernel in Operating System](https://www.geeksforgeeks.org/operating-systems/kernel-in-operating-system/) | [GeeksforGeeks](https://www.geeksforgeeks.org/) | Giving an idea where kernel is placed when mounting an OS |
 | [Debian: Chapter 1. Definitions and overview](https://www.debian.org/doc/manuals/debian-faq/basic-defs.en.html) | [Debian OS](https://www.debian.org/) | General explanation about the Debian OS |
-| [What is a hypervisor?](https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor) | Ret Hat | Basis of hypervisors and Type 1 and Type 2 hypervisors |
-| [What is SSH? Secure Shell (SSH) protocol](https://www.cloudflare.com/learning/access-management/what-is-ssh/) | Cloudware | Intro to Secure Shell Protocol. |
+| [What is a hypervisor?](https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor) | Red Hat | Basis of hypervisors and Type 1 and Type 2 hypervisors |
+| [What is SSH? Secure Shell (SSH) protocol](https://www.cloudflare.com/learning/access-management/what-is-ssh/) | Cloudflare | Intro to Secure Shell Protocol. |
 | [About Logical Volume Management (LVM)](https://ubuntu.com/server/docs/explanation/storage/about-lvm/) | [Ubuntu Server](https://ubuntu.com/server) | Explained what LVM is and what is it made of in theory |
 | [SHA-1 Hash basics](https://www.geeksforgeeks.org/java/sha-1-hash-in-java/) | [GeeksforGeeks](https://www.geeksforgeeks.org/) | Explains the basics of Secure Hash Algorithm 1 |
 | [UFW: Basics and Installation](https://wiki.ubuntu.com/UFW) | [Ubuntu Wiki](https://wiki.ubuntu.com/) | Instructions on how to install and configure UFW on the VM |
 | [Configure AppArmor and fix a denial](https://apparmor.net/monitoring/configure-and-fix-denial/) | [AppArmor](https://apparmor.net/) | To install and configure AppArmor |
-| [lightpd: FAQ](https://redmine.lighttpd.net/projects/lighttpd/wiki/FrequentlyAskedQuestions) | [lighttpd](https://www.lighttpd.net/) | Helped me understand how lighttpd works, and also to get the logo to put on the shield.io badges on the start of the page |
+| [lighttpd: FAQ](https://redmine.lighttpd.net/projects/lighttpd/wiki/FrequentlyAskedQuestions) | [lighttpd](https://www.lighttpd.net/) | Helped me understand how lighttpd works, and also to get the logo to put on the shield.io badges on the start of the page |
 | [MariaDB Documentation Guides](https://mariadb.org/documentation/) | [MariaDB Foundation](https://mariadb.org/) | Helped me install, configure and explain how MariaDB works, and provided me with the logo to put on the badge |
 | [Fail2ban installation page](https://github.com/fail2ban/fail2ban) | [List of contributing authors](https://github.com/fail2ban/fail2ban/blob/master/THANKS) | To install Fail2ban and to understand how it works |
 | [To install PHP without Apache](https://github.com/php/php-src/blob/master/README.md) | [PHP](https://www.php.net/) | Install PHP and avoid including Apache during installation |
 | [How to install WordPress](https://developer.wordpress.org/advanced-administration/before-install/howto-install/) | [WordPress](https://wordpress.org/) | Instructions on how to install WordPress through the console |
-| [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html) | Explain what ```wall``` is how does ti broadcast to all users in the OS |
+| [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html) | Explain what ```wall``` is, how it broadcasts to all users in the OS |
 
 ### AI use disclosure
 
@@ -976,7 +976,7 @@ I used Claude (Anthropic, paid version) to help understand system architecture, 
 
 - understand the LVM concepts (Physical Volumes, Volume Groups and Logical Volumes), how they are shown in the OS, how to see them.
 - helped me find the information to fill in the discussion topics: Debian vs Rocky Linux; apt vs aptitude; AppArmor vs SELinux; UFW vs firewalld; VirtualBox vs UTM
-- understand why the host and guest acccess points in the SSH should not have the same value (4241, 4242; 8080, 80);
+- understand why the host and guest access points in the SSH should not have the same value (4241, 4242; 8080, 80);
 - provided me with the necessary knowledge on how to elaborate my monitoring.sh script
 - help me list all the necessary concepts to learn about this project
 - drafted the step-by-step Instructions section from my setup sessions
