@@ -959,7 +959,7 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 | [How to install WordPress](https://developer.wordpress.org/advanced-administration/before-install/howto-install/) | [WordPress](https://wordpress.org/) | Instructions on how to install WordPress through the console |
 | [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html | Explain what ```wall``` is how does ti broadcast to all users in the OS |
 
-### Ai use disclosure
+### AI use disclosure
 
 I used Claude (Anthropic, paid version) to help understand system architecture, how to write on the Debian OS console, and to review all the subjects explored, as explained in this READ.me. A more detailed set of actions is described below:
 
