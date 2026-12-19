@@ -16,7 +16,7 @@
 ## Summary
 
 - [Description](#description)
-- [Design Decisions](#design_decisions)
+- [Design Decisions](#design-decisions)
 - [Instructions](#instructions)
 - [Evaluation](#evaluation)
 - [Resources](#resources)
