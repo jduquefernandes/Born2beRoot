@@ -28,7 +28,7 @@ This project (Born2beRoot) constitutes an important step in learning the basis o
 
 This project also included the completion of the extra assignments, which included:
 
-- Optimized encryption of LVM - the bonus partition layout:
+- Optimized encryption of LVM - The bonus partition layout:
 
 <p>
   <img src="born_images/encrypted_lvm.png" alt="Encrypted LVM" width="600">
@@ -62,7 +62,7 @@ The following section is made to explain each design choice committed to during 
 
   - LUKS encryption for the rest of the disk:
 
-    Prevents the computer files from ebbing read in case the computer or laptop gets taken, although it makes recovery incredibly difficult if we forget our password or have a corrupted header.
+    Prevents the computer files from being read in case the computer or laptop gets taken, although it makes recovery incredibly difficult if we forget our password or have a corrupted header.
 
   - LVM instead of plain partitions:
 
@@ -80,7 +80,7 @@ The following section is made to explain each design choice committed to during 
 
   - SSH on port 4242, with no root login:
 
-    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login exists on all Linux servers, so disabling root login also forces bots to also find out the correct username, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
+    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to casually access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essentially the bible of the 42 School, albeit just a small increase in security. Root login exists on all Linux servers, so disabling root login also forces bots to also find out the correct username, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
 
   - “Deny by default” firewall policy
 
@@ -126,7 +126,7 @@ The following section is made to explain each design choice committed to during 
 
 - **Debian vs Rocky Linux**:
 
-  These two operating systems, while both being Linux distributions, have slight differences in their origins and who their target audience is:
+  These two operating systems, while both are Linux distributions, have slight differences in their origins and who their target audience is:
 
   • **Debian**: Open-source project made by volunteers in 1993. It has at least 10000 packages and it is the basis of Ubuntu; Packages are .deb files, can be installed with either apt or aptitude interfaces.
 
@@ -374,7 +374,7 @@ Port 4242
 PermitRootLogin no
 ```
 
-- Restart the SHH service to apply the changes:
+- Restart the SSH service to apply the changes:
 ```bash
 sudo systemctl restart ssh
 sudo systemctl status ssh --no-pager
@@ -397,7 +397,7 @@ sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
 | :--- | :--- | :--- | :--- |
 | ssh | TCP | 4241 | 4242 |
 
-- Note: As mentioned, we use two different numbers for host and guest to avoid a conflict if port 4242 is already used on the host associated with access. To make it easier, just subtract 1 from the host port number, makes it easier to remember.
+- Note: As mentioned, we use two different numbers for host and guest to avoid a conflict if port 4242 is already used on the host. To make it easier, just subtract 1 from the host port number, makes it easier to remember.
 
 **Connect from Windows (PowerShell)**:
 ```bash
@@ -432,7 +432,7 @@ sudo ufw status numbered
 sudo ufw delete allow 8080
 ```
 
-- ```sudo ufw delete allow 8080``` removes removes both the IPv4 and IPv6 rules at once. Deleting by number (sudo ufw delete 3) removes one rule at a time, and the numbers shift after each delete.
+- ```sudo ufw delete allow 8080``` removes both the IPv4 and IPv6 rules at once. Deleting by number (sudo ufw delete 3) removes one rule at a time, and the numbers shift after each delete.
 
 From this point in the project, you can now work on a remote SSH session (which is very helpful because you can't copy-paste commands onto the terminal from Debian directly), in my case I decided to work from a PowerShell terminal. With SSH listening on 4242, the port forwarded and the UFW allowing it, open a remote SSH session with this command: ```ssh username@localhost -p 4241``` (host number, not guest), and run the remaining chapters from there (copy-paste works now!). Chapters 1 to 8 can only be done in the VirtualBox window, until the firewall is configured.
 
@@ -575,7 +575,7 @@ done
 
   ```done```: Ends the whole loop
 
-So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display it correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
+So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
 
 ```bash
 sudo chmod +x /usr/local/bin/monitoring.sh
@@ -972,7 +972,7 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 
 ### AI use disclosure
 
-I used Claude (Anthropic, paid version) to help understand system architecture, how to write on the Debian OS console, and to review all the subjects explored, as explained in this READ.me. A more detailed set of actions is described below:
+I used Claude (Anthropic, paid version) to help understand system architecture, how to write on the Debian OS console, and to review all the subjects explored, as explained in this README. A more detailed set of actions is described below:
 
 - understand the LVM concepts (Physical Volumes, Volume Groups and Logical Volumes), how they are shown in the OS, how to see them.
 - helped me find the information to fill in the discussion topics: Debian vs Rocky Linux; apt vs aptitude; AppArmor vs SELinux; UFW vs firewalld; VirtualBox vs UTM
@@ -983,7 +983,7 @@ I used Claude (Anthropic, paid version) to help understand system architecture, 
 - proofread and structure this README.
 - help me prepare for my evaluation defense
 
-Without AI help, I could not have troubleshoot some of the more problematic steps, such as configuring the WordPress website.
+Without AI help, I could not have troubleshot some of the more problematic steps, such as configuring the WordPress website.
 
 <p align="right"><a href="#summary">⬆ back to summary</a></p>
 </details>
