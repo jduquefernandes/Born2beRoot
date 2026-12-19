@@ -939,4 +939,32 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 
 <details open>
 <summary><h2>Resources</h2></summary>
+
+| Title | Author | Description |
+| :---- | :---- | :---- |
+| [What is SSH? Secure Shell (SSH) protocol](https://www.cloudflare.com/learning/access-management/what-is-ssh/) | Cloudware | Intro to Secure Shell Protocol. |
+| [Born2BeRoot Guide](https://noreply.gitbook.io/born2beroot) | Unknown | A step-by-step detailed guide through creating and configuring your first server using VirtualBox and Debian. |
+| [What is a hypervisor?](https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor) | Ret Hat | Basis of hypervisors and Type 1 and Type 2 hypervisors |
+| [SHA-1 Hash basics](https://www.geeksforgeeks.org/java/sha-1-hash-in-java/) | [GeeksforGeeks](https://www.geeksforgeeks.org/) | Explains the basics of Secure Hash Algorithm 1 |
+| [Debian: Chapter 1. Definitions and overview](https://www.debian.org/doc/manuals/debian-faq/basic-defs.en.html) | 
+
+
+
+
+<p align="right"><a href="#-summary">⬆ back to summary</a></p>
+</details>
+
+---
+
+<p align="left">
+  Developed by <a href="https://github.com/jduquefernandes">José Maria Fernandes</a>
+</p>
+
+
+
+
+
+
+
+	
 </details>
