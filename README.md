@@ -24,21 +24,21 @@
 <details open>
 <summary><h2>Description</h2></summary>
 
-This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access. any computer user can generate their own virtual machine with the right software. For this porject, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), with no specific graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified envcrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that decides who can run commands as root and under which rules, and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
+This project (Born2beRoot) constitutes an important step in learning the basis of how system administration is implemented at a root level. Using the basis of `sudo` commands locked to a current user and without the need for direct root access, any computer user can generate their own virtual machine with the right software. For this project, the objective was to set up a Debian server (a distribution version of the Linux operating system) within a Virtual Machine software named VirtualBox [Oracle] (Type 2 hypervisor), with no specific graphical interface. The system assembled had to obey to very strict rules (only mandatory section): specified encrypted LVM (Logical Volume Management) partitions as illustrated below, enabling of a security model for protection (AppArmor), a SSH service assigned to port 4242 (4241 host access to avoid access conflicts through same door), a command-line tool used to define firewall policies to be defined (UFW), a very strong password policy (details on next section), a `sudo` policy that decides who can run commands as root and under which rules, and a personalized `monitoring.sh` script that broadcasts system details every 10 minutes (by crontab).
 
 This project also included the completion of the extra assignments, which included:
 
-- Optimized encryption of LVM → the bonus partition layout:
+- Optimized encryption of LVM - the bonus partition layout:
 
 <p>
-  <img src="born_images/encrypted_lvm.png" alt="Partition layout" width="600">
+  <img src="born_images/encrypted_lvm.png" alt="Encrypted LVM" width="600">
 </p>
 
-- Setting up a functional WordPress website using lighttpd as a web server assembler, MariaDB as the default database management system and PHP [Preprocessor] as a scripting language to facilitate the creation of the website that lighttpd hosts;
+- Setting up a functional WordPress website using lighttpd as a web server, MariaDB as the default database management system and PHP [Hypertext Preprocessor] as a scripting language to facilitate the creation of the website that lighttpd hosts;
 
 - Setting up a service of your choice (except NGINX / Apache2!). For my case, I opted to install and implement Fail2ban as a simple method to augment my system's security, by adding a layer of protection that prevents forced entry by brute force using infinite attempts to access;
 
-This repository only contains a README and a signature.txt with the SHA-1 of the virtual disk, which serves only to confirm the authenticity of the VM upon evaluation, as it is forbidden from accessing the complete VM upon completion of the assignemnt, and the SHA-1 cconfirms that the VM remains unnaccessed.
+This repository only contains a README and a signature.txt with the SHA-1 of the virtual disk, which serves only to confirm the authenticity of the VM upon evaluation, as it is forbidden from accessing the complete VM upon completion of the assignment, and the SHA-1 confirms that the VM remains unmodified.
 </details>
 
 
@@ -62,15 +62,15 @@ The following section is made to explain each design choice committed to during 
 
   - LUKS encryption for the rest of the disk:
 
-    Prevents the computer files from ebing read in case the computer or laptop gets taken, although it makes recovery incredibly diffficult if we forget our password or have a corrupter header.
+    Prevents the computer files from ebbing read in case the computer or laptop gets taken, although it makes recovery incredibly difficult if we forget our password or have a corrupted header.
 
   - LVM instead of plain partitions:
 
-    Allows for dynamic disk space management for our partitions, instead of depending of fixed positions in the disk to generate a block. With LVM, partition volumes can be rezised added or spread over multiple disks without added repartitioning, which could make the system too dense to unravel when analyzing partitions.
+    Allows for dynamic disk space management for our partitions, instead of depending of fixed positions in the disk to generate a block. With LVM, partition volumes can be resized added or spread over multiple disks without added repartitioning, which could make the system too dense to unravel when analyzing partitions.
 
   - Separate /var/log, /tmp, /home, /var and /srv, and the protection each one gives:
 
-    It prevents any single problem to the system (an attack, a full disk, corruption) to create a chain effect that affects the overall system, by separating into each isolated filesystem, ensuring that full or corrupt volumes don’t affect other filesystems or / (root filesystem). For example, var/log prevents Log floods, /tmp protects against dropped malware or exploitative scripts (if mounted with noexec, which isn't set here) , /home prevents disk wipeouts with excess filled space, /var protects against corrupt databases and caches, and /srv ensures that served data like website files stays apart, can’t fill the system, and can be backed up separately.
+    It prevents any single problem to the system (an attack, a full disk, corruption) to create a chain effect that affects the overall system, by separating into each isolated filesystem, ensuring that full or corrupt volumes don’t affect other filesystems or / (root filesystem). For example, /var/log prevents Log floods, /tmp protects against dropped malware or exploitative scripts (if mounted with noexec, which isn't set here) , /home prevents disk wipeouts with excess filled space, /var protects against corrupt databases and caches, and /srv ensures that served data like website files stays apart, can’t fill the system, and can be backed up separately.
 
   - Choice of partition sizes:
   
@@ -80,11 +80,11 @@ The following section is made to explain each design choice committed to during 
 
   - SSH on port 4242, with no root login:
 
-    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login is existant on all Linux servers, so disabling root login also forces bots to also having find out the correct username, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
+    Generally speaking, port 22 is considered a well-known exploited port for mass-scanning bots to causally access, so we marked it up to 4242, which is a nod to the Hitchhiker’s Guide to the Galaxy, that is essencially the bible of the 42 School, albeit just a small increase in security. Root login exists on all Linux servers, so disabling root login also forces bots to also find out the correct username, and by convention, if a system is to be accessed by multiple people, it prevents a single user from destroying crucial information from the system, like a /etc or /boot directory, and permits the generation of audit trails to detect what users do on the system.
 
   - “Deny by default” firewall policy
 
-    Reduces how much point of access attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making acceess more limited. It also ensures the system is secure from forgotten services or misconfigurations.
+    Reduces how many entry points attackers can access through the system’s security protocols, by changing the question from “What to block” to “What to allow in”, making access more limited. It also ensures the system is secure from forgotten services or misconfigurations.
 
   - Logged sudo commands and restricted secure_path:
 
@@ -98,7 +98,7 @@ The following section is made to explain each design choice committed to during 
 
   - Personal user + sudo instead of working as root:
 
-    Back to the previous question, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
+   As mentioned above, root access can collapse entire systems because root commands have full power to alter the system. Sudo commands however only grant root power per commands issued, also needing to provide a password while logging the commands, so it limits users to what they can do without full system access. Personal user information is more easily accessible if an administrator needed to track back to when specific misconfigurations were applied and by who.
 
   - Purpose of the groups (sudo, user42):
 
@@ -108,7 +108,7 @@ The following section is made to explain each design choice committed to during 
 
   - lighttpd, PHP and MariaDB, and how they work together:
 
-    Lighttpd is a web server, MariaDB is a database management system and PHP is an open-code scripting language that runs on the server and generates each page’s HTML to help create websites, like the one set up using lighttpd. So basically, Lighttpd receives HTTP requests, serves files, and hands .php files to PHP through FastCGI (keeps PHP processes running instead of starting a new one for every request), MariaDB, which can be seen as a “fork” of MySQL, stores the site’s content, like users, posts, pages and settings. WordPress is what we use to manage the content that is sent to the website. A small descriptor of the relation between these modules can be seen below:
+    Lighttpd is a web server, MariaDB is a database management system and PHP is an open-source scripting language that runs on the server and generates each page’s HTML to help create websites, like the one set up using lighttpd. So basically, Lighttpd receives HTTP requests, serves files, and hands .php files to PHP through FastCGI (keeps PHP processes running instead of starting a new one for every request), MariaDB, which can be seen as a “fork” of MySQL, stores the site’s content, like users, posts, pages and settings. WordPress is what we use to manage the content that is sent to the website. A small descriptor of the relation between these modules can be seen below:
 
     - lighttpd → PHP → MariaDB.
 
@@ -130,7 +130,7 @@ The following section is made to explain each design choice committed to during 
 
   • **Debian**: Open-source project made by volunteers in 1993. It has at least 10000 packages and it is the basis of Ubuntu; Packages are .deb files, can be installed with either apt or aptitude interfaces.
 
-  • **Rocky Linux**: A free rebuilt version from Red Hat Enterprise Linux paid-version, RHEL. It is used as a commercial distribution that many companies pay for. It was created in 2020 when CentOS was discontinued. Packages are .rpm files, installed with dnf.
+  • **Rocky Linux**: A free rebuilt version from Red Hat Enterprise Linux paid-version, RHEL. It was created in 2020 when CentOS was discontinued. Packages are .rpm files, installed with dnf.
 
   Their usual tools also differ: Debian typically uses AppArmor and UFW, Rocky uses SELinux and firewalld.
 
@@ -140,15 +140,15 @@ The following section is made to explain each design choice committed to during 
 
   • **apt**: It’s the standard command-line tool, installed by default on Debian. It is a Command-based type: you type one command, it does that one thing (apt install, apt remove, apt update, apt upgrade, apt search). When there's a dependency conflict (two packages that can't be installed together), apt proposes one solution, or stops with an error and leaves it to you.
 
-  • **aptitude**: An alternative front-end that is not installed by default (need to install it with apt install aptitude).  It operates with two modes: with the same kind of commands as apt (aptitude install ...), or with an interactive text interface. If you run aptitude alone,  it calls up a full-screen menu to browse, search, select and install packages with the keyboard, certainly more personalized that just using apt commands. Its dependency solver is smarter: when there's a conflict, it proposes several possible solutions (keep this, remove that, downgrade another...) and lets you pick, or reject one and see the next. It's also better at tracking why a package is installed, and at removing packages nobody needs anymore. (althoughapt does this too now, with apt autoremove.)
+  • **aptitude**: An alternative front-end that is not installed by default (need to install it with apt install aptitude).  It operates with two modes: with the same kind of commands as apt (aptitude install ...), or with an interactive text interface. If you run aptitude alone,  it calls up a full-screen menu to browse, search, select and install packages with the keyboard, certainly more personalized that just using apt commands. Its dependency solver is smarter: when there's a conflict, it proposes several possible solutions (keep this, remove that, downgrade another...) and lets you pick, or reject one and see the next. It's also better at tracking why a package is installed, and at removing packages nobody needs anymore. (although apt does this too now, with apt autoremove.)
 
 - **AppArmor vs SELinux**:
 
   Both are Mandatory Access Control (MAC) systems built into the Linux kernel. Normal Linux permissions (owner, group, read/write/execute) can be changed by a file’s owner; MAC adds rules set by the administrator that even root processes must obey. If a program is compromised, the attacker stays limited to what that program was allowed to do. They differ in how they decide what a program may touch.
 
-  • **AppArmor**: Operates using with file paths. Each program gets a readable profile listing what it may access, for example “read /etc/xyz, write /var/log/xyz”. It's simpler to understand and to write into settings.
+  • **AppArmor**: Operates using file paths. Each program gets a readable profile listing what it may access, for example “read /etc/xyz, write /var/log/xyz”. It's simpler to understand and to write into settings.
 
-  • **SELinux**: This one works with labels instead. Every file, process and port carries a security label (a “context”), and the policy states which labels may interact. It's more precise and harder to get around its defenses, but carries much more complex risk: the wrong label can silently block a legitimate program, which we certainly woudn't want in general.
+  • **SELinux**: This one works with labels instead. Every file, process and port carries a security label (a “context”), and the policy states which labels may interact. It's more precise and harder to get around its defenses, but carries much more complex risk: the wrong label can silently block a legitimate program, which we certainly wouldn't want in general.
 
   In short, AppArmor asks where is this file? and SELinux asks what kind of thing is this? That is why moving or renaming a file can sometimes escape an AppArmor rule but not an SELinux one.
 
@@ -166,7 +166,7 @@ The following section is made to explain each design choice committed to during 
   
   • **VirtualBox** (by Oracle, open source): This type 2 hypervisor runs on Windows, Linux and Intel Macs. It is mature, cross-platform, and the subject’s default hypervisor to work with.
 
-  • **UTM**: It is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests, it uses Apple’s own virtualization engine and ususally runs faster than VirtualBox; for x86 guests it must emulate the processor with QEMU, which works but makes it slower than usual.
+  • **UTM**: It is a macOS-only app, made mainly for Apple Silicon Macs (M1, M2...), which use ARM processors instead of Intel/AMD (x86). For ARM guests, it uses Apple’s own virtualization engine and usually runs faster than VirtualBox; for x86 guests it must emulate the processor with QEMU, which works but makes it slower than usual.
   
   The subject allows UTM for students who cannot use VirtualBox, which in practice means Apple Silicon Mac users.
 
@@ -177,14 +177,14 @@ The following section is made to explain each design choice committed to during 
   | Package manager | apt | aptitude | **Why apt**: I used apt because it's Debian's default package manager, it covered everything the project needed without dependency conflicts, and installing aptitude would have added software the server doesn't need, which goes against the project’s request of not adding unnecessary services. |
   | Security module | AppArmor | SELinux | **Why AppArmor**: Considering that Debian enables AppArmor by default and the subject requires it to be running at startup, it makes it much easier to maintain the same dependencies towards their defaulted modules, instead of complicating things having to resolve ways to generate additional rules for different modules. |
   | Firewall | UFW | firewalld | **Why UFW**: it is Debian’s usual choice. Each rule is one short command, and this server only needs to “deny everything incoming, allow 4242 and 80”. |
-  | Virtualization | VirtualBox | UTM | **Why VirtualBox**: Most home computers and laptops run Windows on an AMD (x86) processor, and the 42 computers use VirtualBox, so the same VM can be built at home and evaluated on site. |
+  | Virtualization | VirtualBox | UTM | **Why VirtualBox**: My laptop runs Windows on an AMD (x86) processor, and the 42 computers use VirtualBox, so the same VM can be built at home and evaluated on site. |
 
 </details>
 
 <details open>
 <summary><h2>Instructions</h2></summary>
 
-For this entire chapter, I will include all the steps, commands and formulations that permitted me to execute this project successfully. To note that these is not to be followed exactly as indicated if you have posterior knowledge on VMs that might be more functional to each user. Feel free to pck up on these instruction and update them if it makes your Virtual Machine more to your liking.
+For this entire chapter, I will include all the steps, commands and formulations that permitted me to execute this project successfully. To note that these are not to be followed exactly as indicated if you have prior knowledge on VMs that might be more functional to each user. Feel free to pick up on these instruction and update them if it makes your Virtual Machine more to your liking.
 
 ## 1. Creating the VM in VirtualBox
 
@@ -332,7 +332,7 @@ getent group sudo user42
 
 - whoami prints root; both groups should list username.
 
-**Setting up password strict sudo rules**:
+**Setting up strict sudo rules**:
 ```bash
 sudo mkdir -p /var/log/sudo
 sudo visudo -f /etc/sudoers.d/sudo_config
@@ -362,7 +362,7 @@ sudo sudoreplay -d /var/log/sudo -l
 
 ## 7. SSH on port 4242
 
-Now it's time to regiter our SSH for the host and the guest access points:
+Now it's time to register our SSH for the host and the guest access points:
 ```bash
 sudo apt install openssh-server
 sudo nano /etc/ssh/sshd_config
@@ -374,7 +374,7 @@ Port 4242
 PermitRootLogin no
 ```
 
-- Restart the terminal to apply changes:
+- Restart the SHH service to apply the changes:
 ```bash
 sudo systemctl restart ssh
 sudo systemctl status ssh --no-pager
@@ -388,16 +388,16 @@ sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
 - The window should look like this (ignore the other rules already in place, that's from my completed project):
 
 <p>
-  <img src="born_images/port_setting_window.png" alt="Partition layout" width="600">
+  <img src="born_images/port_setting_window.png" alt="Port Setting Window" width="600">
 </p>
 
-- To include a new rule, right-click on the open window and select "Add new rule"". Copy the following settings:
+- To include a new rule, right-click on the open window and select "Add new rule". Copy the following settings:
 
 | Name | Protocol |	Host port |	Guest port |
 | :--- | :--- | :--- | :--- |
 | ssh | TCP | 4241 | 4242 |
 
-- Note: As mentioned, we use two different numbers for host and guest to avoid possible crashes associated with access. To make it easier, just subtract 1 to the host port number, makes it easier to remember.
+- Note: As mentioned, we use two different numbers for host and guest to avoid a conflict if port 4242 is already used on the host associated with access. To make it easier, just subtract 1 from the host port number, makes it easier to remember.
 
 **Connect from Windows (PowerShell)**:
 ```bash
@@ -405,7 +405,7 @@ ssh username@localhost -p 4241
 ssh root@localhost -p 4241
 ```
 
-- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively disencouraged to avoid errors that become system-wide.
+- The first logs in; the second must answer ```Permission denied```. As we stated in the beginning of the project, root access should be actively discouraged to avoid errors that become system-wide.
 
 ## 8. UFW firewall
 
@@ -422,7 +422,7 @@ sudo ufw status verbose
 - Here's an illustration of what to expect (ignore the 80 port rule):
 
 <p>
-  <img src="born_images/server_port_status.png" alt="Partition layout" width="600">
+  <img src="born_images/server_port_status.png" alt="Server Port Status" width="600">
 </p>
 
 - Now to introduce a practice to test how rules can be altered from the terminal: add and delete a rule;
@@ -432,15 +432,15 @@ sudo ufw status numbered
 sudo ufw delete allow 8080
 ```
 
-- The delete and allow 8080 commands removes both the IPv4 and IPv6 rules at once. Deleting by number (sudo ufw delete 3) removes one rule at a time, and the numbers shift after each delete.
+- ```sudo ufw delete allow 8080``` removes removes both the IPv4 and IPv6 rules at once. Deleting by number (sudo ufw delete 3) removes one rule at a time, and the numbers shift after each delete.
 
-From this point in the project, you can now work on a remote SSH session (which is bery helpful because you can't copy-paste commands onto the terminal from Debian directly), in my case I decided to work from a PowerShell terminal. With SSH listening on 4242, the port forwarded and the UFW allowing it, open a remote SSH session with this command: ```ssh username@localhost -p 4241``` (host number, not guest), and run the remaining chapters from there (copy-paste works now!). Chapters 1 to 8 can only be done in the VirtualBox window, until the firewall is configured.
+From this point in the project, you can now work on a remote SSH session (which is very helpful because you can't copy-paste commands onto the terminal from Debian directly), in my case I decided to work from a PowerShell terminal. With SSH listening on 4242, the port forwarded and the UFW allowing it, open a remote SSH session with this command: ```ssh username@localhost -p 4241``` (host number, not guest), and run the remaining chapters from there (copy-paste works now!). Chapters 1 to 8 can only be done in the VirtualBox window, until the firewall is configured.
 
 ## 9. Password policy
 
 **Aging (future users)**:
 
-We then proceed with adding aging restrictions to any future passwords, by telling howl ong to the passwords last until having to be replaced, a minimum of days they can't be altered after assigning, and when a certain number of days are left to alter does it send a warning message to do so. First, we open the file:
+We then proceed with adding aging restrictions to any future passwords, by telling how long do the passwords last until having to be replaced, a minimum of days they can't be altered after assigning, and when a certain number of days are left to alter does it send a warning message to do so. First, we open the file:
 
 ```bash
 sudo nano /etc/login.defs
@@ -454,9 +454,9 @@ PASS_MIN_DAYS	2
 PASS_WARN_AGE	7
 ```
 
-Make sure they are not left commmente with #! Like this:
+Make sure they are not left commented with #! Like this:
 <p>
-  <img src="born_images/login_password_aging.png" alt="Partition layout" width="600">
+  <img src="born_images/login_password_aging.png" alt="Login Password Aging Config" width="600">
 </p>
 
 However, these alterations only work for users that are created from this point forward, so we need to apply those rules to existing users.
@@ -473,7 +473,7 @@ sudo chage -l root
 
 It they work well, the chage -l command should give something like this to any of the 2 existing users:
 <p>
-  <img src="born_images/chage_-l_status.png" alt="Partition layout" width="600">
+  <img src="born_images/chage_-l_status.png" alt="Result from chage -l command" width="600">
 </p>
 
 
@@ -486,7 +486,7 @@ sudo apt install libpam-pwquality
 sudo nano /etc/pam.d/common-password
 ```
 
-With the file open, we must introduce all the configrations in common-password, replace the existing pam_pwquality.so line with this one:
+With the file open, in common-password, replace the existing pam_pwquality.so line with this one:
 
 ```bash
 password	requisite			pam_pwquality.so retry=3 minlen=10 ucredit=-1 lcredit=-1 dcredit=-1 maxrepeat=3 reject_username difok=7 enforce_for_root
@@ -508,7 +508,7 @@ Weak passwords are refused with a reason (BAD PASSWORD: ...).
 
 ## 10. AppArmor
 
-Debian installs and enables AppArmor by default. Nothing to install, this only check that it runs at startup:
+Debian installs and enables AppArmor by default. Nothing to install, only check that it runs at startup:
 ```bash
 sudo aa-status
 systemctl is-enabled apparmor
@@ -517,7 +517,7 @@ systemctl is-enabled apparmor
 ## 11. monitoring.sh and cron (crontab)
 
 
-Now we enter a very important part of the project, which is to write a script that is broascasted every 10 minutes to the VirtualBox console window. The subject im particular requests that the following information is displayed:
+Now we enter a very important part of the project, which is to write a script that is broadcasted every 10 minutes to the VirtualBox console window. The subject in particular requests that the following information is displayed:
 
 • The architecture of your operating system and its kernel version.
 
@@ -548,10 +548,10 @@ To that end, we must create a file that holds all the necessary information, nam
 sudo nano /usr/local/bin/monitoring.sh
 ```
 
-After the file is created and open (on the same command), we must edit all the parts that allow for the system to fetch the necessary information to showcase to users. For the sake of simplicity, I'll simply illustrate the contents of my monitoring.sh file, and allow anyone trying to replicate the project to edit as you wish, there could be better commands to request that information than the ones here, so feel free to experiment and see ifyou can improve on the file itself. Here's my monitoring.sh:
+After the file is created and open (on the same command), we must edit all the parts that allow for the system to fetch the necessary information to showcase to users. For the sake of simplicity, I'll simply illustrate the contents of my monitoring.sh file, and allow anyone trying to replicate the project to edit as you wish, there could be better commands to request that information than the ones here, so feel free to experiment and see if you can improve on the file itself. Here's my monitoring.sh:
 
 <p>
-  <img src="born_images/monitoring_file.png" alt="Partition layout" width="600">
+  <img src="born_images/monitoring_file.png" alt="Monitoring.sh script" width="600">
 </p>
 
 Before the Debian 13 version was launched, the ```wall``` utility used to find sessions through utmp file, but now it finds them using systemd-logind, which misses remote SSH terminals, so only the VirtualBox console can read it, but not other terminals. In order to work around it, a function was added to the end of the monitoring.sh file:
@@ -567,13 +567,13 @@ done
 - **How does it work**:
   ```wall "$msg"```: Broadcasts the report the normal way. On Debian 13 that reaches the console only. Kept because it's what the subject asks for, and it covers tty1.
 
-  ```for file in /dev/pts/[0-9]*; do"```: Every SSH session gets a pseudo-terminal, which Linux represents as a file: /dev/pts/0, /dev/pts/1... The pattern [0-9]* matches every name starting with a digit, which is all the open terminals. It skips /dev/pts/ptmx, a special control file that isn't a terminal. The loop repeats the next lines once for each terminal, putting its path in $file.
+  ```for file in /dev/pts/[0-9]*; do```: Every SSH session gets a pseudo-terminal, which Linux represents as a file: /dev/pts/0, /dev/pts/1... The pattern [0-9]* matches every name starting with a digit, which is all the open terminals. It skips /dev/pts/ptmx, a special control file that isn't a terminal. The loop repeats the next lines once for each terminal, putting its path in $file.
 
-  ```[ "$file" = "$(tty)" ] && continue"```: $(tty) is the terminal running the script right now; [ ... = ... ] tests whether the two paths are equal; && continue: if they are, skip to the next terminal; Why is this part important? R: When you run the script with sudo from PowerShell, wall already prints the message in your own terminal. Without this line you'd get it twice. Under cron there's no terminal, so tty prints "not a tty", which never matches, and every terminal gets the message;
+  ```[ "$file" = "$(tty)" ] && continue```: $(tty) is the terminal running the script right now; [ ... = ... ] tests whether the two paths are equal; && continue: if they are, skip to the next terminal; Why is this part important? R: When you run the script with sudo from PowerShell, wall already prints the message in your own terminal. Without this line you'd get it twice. Under cron there's no terminal, so tty prints "not a tty", which never matches, and every terminal gets the message;
 
-  ```echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null"```: echo "$msg" outputs the report; | sed 's/$/\r/' adds a carriage return (\r, "go back to the start of the line") at the end of every line ($). Without it, the lines come out as a staircase, each one starting where the previous one ended, because that terminal only moves down on a newline and doesn't go back to the left; > "$file" writes the result into the terminal file, which makes it appear on that person's screen. Only root can write into other users' terminals, which is why cron runs it as root; 2>/dev/null throws away error messages, for example if a session closed while the loop was running
+  ```echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null```: echo "$msg" outputs the report; | sed 's/$/\r/' adds a carriage return (\r, "go back to the start of the line") at the end of every line ($). Without it, the lines come out as a staircase, each one starting where the previous one ended, because that terminal only moves down on a newline and doesn't go back to the left; > "$file" writes the result into the terminal file, which makes it appear on that person's screen. Only root can write into other users' terminals, which is why cron runs it as root; 2>/dev/null throws away error messages, for example if a session closed while the loop was running
 
-  ```done"```: Ends the whole loop
+  ```done```: Ends the whole loop
 
 So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display. correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
 
@@ -585,10 +585,10 @@ sudo /usr/local/bin/monitoring.sh
 If it works properly, you should get the following broadcast on your VirtualBox console:
 
 <p>
-  <img src="born_images/broadcast_message.png" alt="Partition layout" width="600">
+  <img src="born_images/broadcast_message.png" alt="Broadcasted Message" width="600">
 </p>
 
-After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every 10 minutes as according to the subject guidelines.
+After saving and closing the file, we have to broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every 10 minutes as according to the subject guidelines.
 
 First, we must edit the crontab file, to introduce a periodic broadcast:
 
@@ -606,13 +606,13 @@ Add the following lines at the bottom of the file:
 The whole file should like this at the end:
 
 <p>
-  <img src="born_images/crontab_file.png" alt="Partition layout" width="600">
+  <img src="born_images/crontab_file.png" alt="Crontab File Content" width="600">
 </p>
 
 If you need help understanding what each section signifies, here's a helpful diagram (made using Claude):
 
 <p>
-  <img src="born_images/cron_config_explained.png" alt="Partition layout" width="600">
+  <img src="born_images/cron_config_explained.png" alt="Cron config explained" width="600">
 </p>
 
 To check if the crontab is written properly, using terminal commands:
@@ -641,7 +641,7 @@ sudo ufw allow 80
 sudo ufw status
 ```
 
-In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears. You should see the lighttpd's the placeholder page.
+In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears.
 
 **Installation of PHP (never insert the command ```apt install php``` otherwise Apache gets installed as well, which is explicitely forbidden!!!)**
 
@@ -649,17 +649,12 @@ In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), ad
 sudo apt install php-cgi php-mysql
 sudo lighty-enable-mod fastcgi fastcgi-php
 sudo systemctl restart lighttpd
-```
-
-Test the previous link to see if it opens:
-
-```bash
 sudo nano /var/www/html/info.php
 ```
 
 Follow these instructions now:
 
-1. Create ```info.php``` with ```<?php phpinfo(); ?>```
+1. Write ```<?php phpinfo(); ?>``` in the file and save
 2. Open ```http://localhost:8080/info.php```: you see the PHP Version 8.4 page
 3. Delete the file with ```sudo rm /var/www/html/info.php```
 
@@ -711,7 +706,7 @@ sudo mariadb -e "SHOW DATABASES;"
 If it worked, it should show something like this:
 
 <p>
-  <img src="born_images/mariadb-database.png" alt="Partition layout" width="600">
+  <img src="born_images/mariadb-database.png" alt="MariaDB Database" width="600">
 </p>
 
 wordpress should be in the list. No firewall port should be opened: MariaDB only listens on localhost.
@@ -746,7 +741,7 @@ sudo nano wp-config.php
 At this point, a writing file will open, where you'll have to change the value of certain lines to the credentials used to build the MariaDB database. The file should open with this look:
 
 <p>
-  <img src="born_images/wordpress_configuration.png" alt="Partition layout" width="600">
+  <img src="born_images/wordpress_configuration.png" alt="WordPress Configuration" width="600">
 </p>
 
 To complete the configuration, you need to change the following values in front of each DB_PROPERTY:
@@ -818,7 +813,7 @@ sudo fail2ban-client status sshd
 The last 2 commands should illustrate something like this:
 
 <p>
-  <img src="born_images/fail2ban_status.png" alt="Partition layout" width="600">
+  <img src="born_images/fail2ban_status.png" alt="Fail2ban status" width="600">
 </p>
 
 We can then proceed with a ban test (make sure you're logged in on the VirtualBox window first, as a safety net, it's not critical, but you'd have to wait 10 mins to access without the VirtualBox console active):
@@ -984,10 +979,11 @@ I used Claude (Anthropic, paid version) to help understand system architecture, 
 - understand why the host and guest acccess points in the SSH should not have the same value (4241, 4242; 8080, 80);
 - provided me with the necessary knowledge on how to elaborate my monitoring.sh script
 - help me list all the necessary concepts to learn about this project
+- drafted the step-by-step Instructions section from my setup sessions
 - proofread and structure this README.
 - help me prepare for my evaluation defense
 
-To be absolutely frank, without having an AI aid, I could not have succeeded troubleshoot some of the more problematic steps, such as configuring a WordPress website 
+Without AI help, I could not have troubleshoot some of the more problematic steps, such as configuring the WordPress website.
 
 <p align="right"><a href="#summary">⬆ back to summary</a></p>
 </details>
