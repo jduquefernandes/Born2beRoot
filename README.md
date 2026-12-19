@@ -247,9 +247,9 @@ Real partitions:
 4.  Remaining FREE SPACE → new partition: max, Logical, DO NOT MOUNT!
 
 Encryption configuration:
-6.  Configure encrypted volumes → Yes → Create encrypted volumes → select /dev/sda5 → Finish
-7.  Erase data: Yes (or Cancel to skip on a new disk). Doesn't matter anyways, it's empty from the start.
-8.  Encryption passphrase, twice
+5.  Configure encrypted volumes → Yes → Create encrypted volumes → select /dev/sda5 → Finish
+6.  Erase data: Yes (or Cancel to skip on a new disk). Doesn't matter anyways, it's empty from the start.
+7.  Encryption passphrase, twice
 
 LVM:
 
@@ -260,15 +260,15 @@ LVM:
 | Name | Size assigned | Use as | Mount point |
 | :---- | :---- | :---- | :---- |
 | root | 10.7G | Ext4 | / (exactly like that) |
-| swap | 2.5G | swap area | none (_) [make sure there's nothing on the box, period!)|
+| swap | 2.5G | swap area | none (blank)|
 | home | 5.4G	| Ext4 | /home |
 | var |	3.2G | Ext4 | /var |
 | srv |	3.2G | Ext4 | /srv |
 | tmp	| 3.2G | Ext4 |	/tmp |
 | var-log |	remaining (approx. 4.3G on my end, but check on yours) | Ext4 |	Enter it manually: /var/log |
 
-12.  Finish LVM, then set each volume’s “Use as” and mount point (its #1 line) as in the table
-13.  Finish partitioning and write changes to disk → Yes
+11.  Finish LVM, then set each volume’s “Use as” and mount point (its #1 line) as in the table
+12.  Finish partitioning and write changes to disk → Yes
 
 ## 4. Finishing the install and first checks
 
@@ -279,7 +279,7 @@ LVM:
 5.  Install GRUB on the primary drive: Yes → /dev/sda
 6.  Installation complete → Continue (the VM reboots)
 
-After reboot: type the encryption passphrase, log in as jduque-n (username), then check the layout:
+After reboot: type the encryption passphrase, log in as username, then check the layout:
 ```bash
 lsblk
 ```
@@ -401,7 +401,7 @@ sudo grep -E "^Port|^PermitRootLogin" /etc/ssh/sshd_config
 
 **Connect from Windows (PowerShell)**:
 ```bash
-ssh jduque-n@localhost -p 4241
+ssh username@localhost -p 4241
 ssh root@localhost -p 4241
 ```
 
@@ -465,9 +465,9 @@ However, these alterations only work for users that are created from this point 
 
 To apply those rules directly from the terminal, use the following commands:
 ```bash
-sudo chage -M 30 -m 2 -W 7 jduque-n
+sudo chage -M 30 -m 2 -W 7 username
 sudo chage -M 30 -m 2 -W 7 root
-sudo chage -l jduque-n
+sudo chage -l username
 sudo chage -l root
 ```
 
@@ -565,15 +565,15 @@ done
 ```
 
 - **How does it work**:
-  -```wall "$msg"```: Broadcasts the report the normal way. On Debian 13 that reaches the console only. Kept because it's what the subject asks for, and it covers tty1.
+  ```wall "$msg"```: Broadcasts the report the normal way. On Debian 13 that reaches the console only. Kept because it's what the subject asks for, and it covers tty1.
 
-  -```for file in /dev/pts/[0-9]*; do"```: Every SSH session gets a pseudo-terminal, which Linux represents as a file: /dev/pts/0, /dev/pts/1... The pattern [0-9]* matches every name starting with a digit, which is all the open terminals. It skips /dev/pts/ptmx, a special control file that isn't a terminal. The loop repeats the next lines once for each terminal, putting its path in $file.
+  ```for file in /dev/pts/[0-9]*; do"```: Every SSH session gets a pseudo-terminal, which Linux represents as a file: /dev/pts/0, /dev/pts/1... The pattern [0-9]* matches every name starting with a digit, which is all the open terminals. It skips /dev/pts/ptmx, a special control file that isn't a terminal. The loop repeats the next lines once for each terminal, putting its path in $file.
 
-  -```[ "$file" = "$(tty)" ] && continue"```: $(tty) is the terminal running the script right now; [ ... = ... ] tests whether the two paths are equal; && continue: if they are, skip to the next terminal; Why is this part important? R: When you run the script with sudo from PowerShell, wall already prints the message in your own terminal. Without this line you'd get it twice. Under cron there's no terminal, so tty prints "not a tty", which never matches, and every terminal gets the message;
+  ```[ "$file" = "$(tty)" ] && continue"```: $(tty) is the terminal running the script right now; [ ... = ... ] tests whether the two paths are equal; && continue: if they are, skip to the next terminal; Why is this part important? R: When you run the script with sudo from PowerShell, wall already prints the message in your own terminal. Without this line you'd get it twice. Under cron there's no terminal, so tty prints "not a tty", which never matches, and every terminal gets the message;
 
-  -```echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null"```: echo "$msg" outputs the report; | sed 's/$/\r/' adds a carriage return (\r, "go back to the start of the line") at the end of every line ($). Without it, the lines come out as a staircase, each one starting where the previous one ended, because that terminal only moves down on a newline and doesn't go back to the left; > "$file" writes the result into the terminal file, which makes it appear on that person's screen. Only root can write into other users' terminals, which is why cron runs it as root; 2>/dev/null throws away error messages, for example if a session closed while the loop was running
+  ```echo "$msg" | sed 's/$/\r/' > "$file" 2>/dev/null"```: echo "$msg" outputs the report; | sed 's/$/\r/' adds a carriage return (\r, "go back to the start of the line") at the end of every line ($). Without it, the lines come out as a staircase, each one starting where the previous one ended, because that terminal only moves down on a newline and doesn't go back to the left; > "$file" writes the result into the terminal file, which makes it appear on that person's screen. Only root can write into other users' terminals, which is why cron runs it as root; 2>/dev/null throws away error messages, for example if a session closed while the loop was running
 
-  -```done"```: Ends the whole loop
+  ```done"```: Ends the whole loop
 
 So after calling wall, the script follows the entire loop and writes the message directly into each /dev/pts terminal file, skipping its own and adding carriage returns so the lines display. correctly. Afterwards, we must confirm that the file is executable, by executing these commands:
 
@@ -881,7 +881,7 @@ Run these over SSH (or in the VirtualBox window) to confirm everything is in pla
 ```bash
 head -n 2 /etc/os-release        # Debian GNU/Linux 13 (trixie)
 uname -a                         # kernel and architecture
-hostnamectl                      # hostname jduque-n42
+hostnamectl                      # hostname username42
 dpkg -l | grep -E "xorg|gnome|wayland"   # nothing: no graphical interface
 ```
 
@@ -893,8 +893,8 @@ sudo cryptsetup status sda5_crypt   # LUKS, active
 
 **Users and groups**:
 ```bash
-groups jduque-n                  # includes sudo and user42
-getent group sudo user42         # both list jduque-n
+groups username                  # includes sudo and user42
+getent group sudo user42         # both list username
 getent passwd | awk -F: '$3 >= 1000 && $3 < 60000 {print $1}'   # human users only
 ```
 
@@ -922,7 +922,7 @@ systemctl is-enabled ufw         # enabled
 **Password policy**:
 ```bash
 grep "^PASS_" /etc/login.defs                  # 30, 2, 7
-sudo chage -l jduque-n                         # max 30, min 2, warning 7
+sudo chage -l username                         # max 30, min 2, warning 7
 sudo chage -l root                             # same
 grep pwquality /etc/pam.d/common-password      # the strength rules line
 ```
@@ -973,7 +973,7 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 | [Fail2ban installation page](https://github.com/fail2ban/fail2ban) | [List of contributing authors](https://github.com/fail2ban/fail2ban/blob/master/THANKS) | To install Fail2ban and to understand how it works |
 | [To install PHP without Apache](https://github.com/php/php-src/blob/master/README.md) | [PHP](https://www.php.net/) | Install PHP and avoid including Apache during installation |
 | [How to install WordPress](https://developer.wordpress.org/advanced-administration/before-install/howto-install/) | [WordPress](https://wordpress.org/) | Instructions on how to install WordPress through the console |
-| [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html | Explain what ```wall``` is how does ti broadcast to all users in the OS |
+| [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html) | Explain what ```wall``` is how does ti broadcast to all users in the OS |
 
 ### AI use disclosure
 
@@ -989,7 +989,7 @@ I used Claude (Anthropic, paid version) to help understand system architecture, 
 
 To be absolutely frank, without having an AI aid, I could not have succeeded troubleshoot some of the more problematic steps, such as configuring a WordPress website 
 
-<p align="right"><a href="#-summary">⬆ back to summary</a></p>
+<p align="right"><a href="#summary">⬆ back to summary</a></p>
 </details>
 
 ---
