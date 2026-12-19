@@ -588,6 +588,32 @@ If it works properly, you should get the following broadcast on your VirtualBox 
 
 After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every minute. The subject guidelines, however, require it to broadcast every 10 minutes.
 
+First, we must edit the crontab file, to introduce a periodic broadcast:
+
+```bash
+sudo crontab -u root -e
+```
+
+Add the following lines at the bottom of the file:
+
+```bash
+@reboot /usr/local/bin/monitoring.sh
+*/10 * * * * /usr/local/bin/monitoring.sh
+```
+
+The whole file should like this at the end:
+
+<p>
+  <img src="born_images/crontab_file.png" alt="Partition layout" width="600">
+</p>
+
+If you need help understanding what each section signifies, here's a helpful diagram (made using Claude):
+
+<p>
+  <img src="born_images/cron_config_explained.png" alt="Partition layout" width="600">
+</p>
+
+
 </details>
 
 <details open>
