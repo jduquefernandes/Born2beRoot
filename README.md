@@ -214,7 +214,7 @@ For this entire chapter, I will include all the steps, commands and formulations
 
   • Right Ctrl + Home: VirtualBox menu
 
-### 2. Installing Debian 13
+## 2. Installing Debian 13
 
 Open the VM program and select your options for your preferences (language, country, etc) The following information is an example of my installation:
 
@@ -233,7 +233,7 @@ Open the VM program and select your options for your preferences (language, coun
 
   Stop at Partition disks. We'll continue on Chapter 3.
 
-### 3. Partitioning: encrypted LVM
+## 3. Partitioning: encrypted LVM
 
 The installer counts in decimal GB, lsblk in binary GiB, so sizes are typed converted (10.7G in the installer = 10G in lsblk).
 
@@ -512,7 +512,7 @@ sudo aa-status
 systemctl is-enabled apparmor
 ```
 
-## 11. monitoring.sh and 
+## 11. monitoring.sh and cron (crontab)
 
 
 Now we enter a very important part of the project, which is to write a script that is broascasted every 10 minutes to the VirtualBox console window. The subject im particular requests that the following information is displayed:
@@ -613,6 +613,106 @@ If you need help understanding what each section signifies, here's a helpful dia
   <img src="born_images/cron_config_explained.png" alt="Partition layout" width="600">
 </p>
 
+To check if the crontab is written properly, using terminal commands:
+
+```bash
+sudo crontab -u root -l
+systemctl is-enabled cron
+```
+
+To stop and restart the cron broadcast at will, respectfully:
+
+```bash
+systemctl stop cron
+systemctl start cron
+```
+
+**At this point, the mandatory part of the Vm assembly is over, the next chapters will cover the remaining extra installations to add to oyur system.**
+
+## 12. Bonus: lighttpd and PHP
+
+**Installation of lighttpd**
+
+```bash
+sudo apt install lighttpd
+sudo ufw allow 80
+sudo ufw status
+```
+
+In VirtualBox (VM → Settings → Network → Advanced → Port Forwarding), add a rule: protocol TCP, host port 8080, guest port 80. Then open http://localhost:8080 in Windows: lighttpd’s placeholder page appears. Should appear nothing other than the webpage's domain name.
+
+**Installation of PHP (never insert the command ```apt install php``` otherwise Apache gets installed as well, which is explicitely forbidden!!!)**
+
+```bash
+sudo apt install php-cgi php-mysql
+sudo lighty-enable-mod fastcgi fastcgi-php
+sudo systemctl restart lighttpd
+```
+
+Test the previous link to see if it opens, then delete the test page:
+
+```bash
+sudo nano /var/www/html/info.php
+```
+
+Its content should show: <?php phpinfo(); ?>. Afterwards, to confirm that it is deleted, open http://localhost:8080/info.php (a “PHP Version 8.4” page), then:
+
+```bash
+sudo rm /var/www/html/info.php
+```
+
+It should show a 404 Error after, confirming deletion.
+
+## 13. Bonus: MariaDB
+
+As always, the installation is done on the terminal:
+
+```bash
+sudo apt install mariadb-server
+sudo mariadb-secure-installation
+```
+
+Using -secure-installation hardens a fresh MariaDB: it removes anonymous users and the test database, and blocks remote root login. Root keeps unix_socket authentication, so only the system's root (through sudo) can administer the database.
+
+As you install MariaDB using ```sudo mariadb-secure-installation```, a script pops up with a series of questions. Here are the expected responses to what is asked, and the reason to take them:
+
+| Question | Answer | Reason |
+| :--- | :--- | :--- |
+| Enter current password for root |	Enter ( leave it blank) | A fresh install has no MariaDB root password. Press enter to let it continue. |
+| Switch to unix_socket authentication? | n	| Debian already sets MariaDB's root to log in through unix_socket: it trusts the system's root account, so sudo mariadb works with no separate password to steal. It's already active, so there's nothing to switch. |
+| Change the root password? | n | Same reason: root logs in through your system's account, so a MariaDB password isn't needed. |
+| Remove anonymous users? |	Y |	MariaDB may have accounts with no name, which anyone could use to connect. This ensures they are deleted. |
+| Disallow root login remotely?	| Y | MariaDB's root should only connect from the VM itself, never over the network to avoid security risks. |
+| Remove test database? | Y	| It's a demo database named test that every user can access. Not needed to work with. |
+| Reload privilege tables now? | Y | Applies all the changes immediately, instead of waiting for a restart. |
+
+**Create the database and its user**
+```bash
+sudo mariadb
+```
+
+This command triggers the MariaDB monitor, which uses SQL language to code. The following instructions are to be followed as written even with uppercase leeters, which are sensitive-used in SQL coding language. Write the following commands on MariaDB:
+
+```bash
+CREATE DATABASE wordpress;
+CREATE USER 'wpuser'@'localhost' IDENTIFIED BY 'YourStrongPassword';
+GRANT ALL PRIVILEGES ON wordpress.* TO 'wpuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT
+```
+
+To check if the database was properly made:
+```bash
+sudo mariadb -e "SHOW DATABASES;"
+``` 
+
+If it worked, it should show something like this:
+
+<p>
+  <img src="born_images/cron_config_explained.png" alt="Partition layout" width="600">
+</p>
+
+wordpress should be in the list. No firewall port is opened: MariaDB only listens on localhost.
 
 </details>
 
