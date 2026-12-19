@@ -548,8 +548,11 @@ sudo nano /usr/local/bin/monitoring.sh
 
 After the file is created and open (on the same command), we must edit all the parts that allow for the system to fetch the necessary information to showcase to users. For the sake of simplicity, I'll simply illustrate the contents of my monitoring.sh file, and allow anyone trying to replicate the project to edit as you wish, there could be better commands to request that information than the ones here, so feel free to experiment and see ifyou can improve on the file itself. Here's my monitoring.sh:
 
+<p>
+  <img src="born_images/monitoring_file.png" alt="Partition layout" width="600">
+</p>
 
-
+After saving and closing the file, we have To broadcast it periodically, so to make the script executable and scheduled, we wrote a set of instructions on the cron's crontab file. cron is a daemon that runs in the background while the VM is on. By the smallest periodicity allowed, it runs every minute, checks the crontab and runs whatever is due, so the script runs at every boot and every minute. The usbject however requires it to broadcast every 10 minutes.
 
 </details>
 
