@@ -741,19 +741,117 @@ sudo cp wp-config-sample.php wp-config.php
 sudo nano wp-config.php
 ```
 
-At this point, a writing file will open, where you'll have to change the value of certain lines to the credentials used to build the MariaDB database. 
+At this point, a writing file will open, where you'll have to change the value of certain lines to the credentials used to build the MariaDB database. The file should open with this look:
 
-Set:
+<p>
+  <img src="born_images/wordpress_configuration.png" alt="Partition layout" width="600">
+</p>
+
+To complete the configuration, you need to change the following values in front of each DB_PROPERTY:
+
+```bash
 define( 'DB_NAME', 'wordpress' );
 define( 'DB_USER', 'wpuser' );
 define( 'DB_PASSWORD', 'your wpuser password' );
 define( 'DB_HOST', 'localhost' );
-Replace the 8 put your unique phrase here lines with the output of:
+```
+
+Save and close the file, then follow the next command to obtain the missing settings associated with the lines that start with 'AUTH_KEY' and 'NONCE_sALT'
+
+```bash
 wget -qO- https://api.wordpress.org/secret-key/1.1/salt/
-Check the syntax:
+```
+
+Copy every one of those lines and paste them on top of the ones found on the wp-config.php file:
+
+```bash
+define('AUTH_KEY',  __);
+define('SECURE_AUTH_KEY', __);
+define('LOGGED_IN_KEY', __);
+define('NONCE_KEY', __);
+define('AUTH_SALT', __);
+define('SECURE_AUTH_SALT', __);
+define('LOGGED_IN_SALT', __);
+define('NONCE_SALT', __);
+```
+
+Then check the syntax to see if there's no errors on the file:
+
+```bash
 php-cgi -l /var/www/html/wp-config.php
-Install in the browser
-Open http://localhost:8080 → language → site title, admin username and password, email → tick “discourage search engines” → Install WordPress. Then log in at http://localhost:8080/wp-admin.
+```
+
+To end this part, follow the next sequence of actions to activate the server on the WordPress site:
+Open ```http://localhost:8080``` → language → fill in site title, admin username and password, email → tick “discourage search engines” (optional, but recommended) → Install WordPress → Log in at ```http://localhost:8080/wp-admin```.
+
+## 15. Bonus: fail2ban
+
+For the very last part of the project's extra modules, we now proceed to install Fail2ban, which protects against spamming attacks. After the instillation, we then open the configuration file in which we'll define how the module will block attacks:
+
+```bash
+sudo apt install fail2ban
+sudo nano /etc/fail2ban/jail.local
+```
+
+Paste these lines onto the file (check the spelling of port, must match the host port number):
+
+```bash
+[sshd]
+enabled  = true
+port     = 4242
+backend  = systemd
+maxretry = 3
+findtime = 10m
+bantime  = 10m
+```
+
+Afterwards, save and close the file, then restart the module: 
+
+```bash
+sudo systemctl restart fail2ban
+sudo systemctl status fail2ban --no-pager
+sudo fail2ban-client status sshd
+```
+
+The last 2 commands should illustrate something like this:
+
+<p>
+  <img src="born_images/fail2ban_status.png" alt="Partition layout" width="600">
+</p>
+
+We can then proceed with a ban test (make sure you're logged in on the VirtualBox window first, as a safety net, it's not critical, but you'd have to wait 10 mins to access without the VirtualBox console active):
+
+1.  From PowerShell, ```ssh username@localhost -p 4241``` and type a wrong password 3 times
+2.  Try again: the connection is refused
+3.  In the VirtualBox window:
+```bash
+sudo fail2ban-client status sshd
+sudo nft list ruleset | grep -B2 -A8 f2b
+```
+4.  Unban:
+```bash
+sudo fail2ban-client set sshd unbanip 10.0.2.2
+```
+
+## 16. Signature, transfer to 42 and the evaluation cycle:
+
+Freeze the VM on the computer (this method is for the case that the VM was build outside of 42 school computers):
+1.  Delete any test users or groups, then write history -c && history -w on the terminal to confirm nothing remains from the log 
+2.  ```sudo poweroff```, and wait until it's powered off
+3.  Check the Snapshots (view should show only Current State)
+4.  In PowerShell, in the VM folder, proceed to generate a set of 40 characters that corresponds to its SHA-1 signature:
+```bash
+certutil -hashfile Born2BeRoot.vdi sha1
+```
+This string indicates if the VM was modified after it was closed subsequent times, guaranteeing that it doesn't change between evaluations.
+5.  Note the 40 characters down on a paper or note and copy the whole VM folder to an USB drive (must have exFAT filesystem defaulted, need at least 30 GB for a project of this size)
+At 42:
+1.  Copy the folder into sgoinfre:
+rsync -ah --progress /path/to/usb/Born2BeRoot ~/sgoinfre/
+2.  VirtualBox → Machine → Add → Born2BeRoot.vbox (never Import). Don’t start it.
+3.  Compute the hash:
+sha1sum Born2BeRoot.vdi
+4.  Put those 40 characters alone in signature.txt, and confirm with the original signature.
 
 </details>
 
