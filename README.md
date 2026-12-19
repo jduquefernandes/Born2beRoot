@@ -47,6 +47,7 @@ The following section is made to explain each design choice committed to during 
 <br>
 <br> 
   ◦ Debian vs Rocky Linux<br>
+  ◦ apt vs aptitude<br>
   ◦ AppArmor vs SELinux<br>
   ◦ UFW vs firewalld<br>
   ◦ VirtualBox vs UTM<br>
@@ -942,14 +943,35 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 
 | Title | Author | Description |
 | :---- | :---- | :---- |
-| [What is SSH? Secure Shell (SSH) protocol](https://www.cloudflare.com/learning/access-management/what-is-ssh/) | Cloudware | Intro to Secure Shell Protocol. |
 | [Born2BeRoot Guide](https://noreply.gitbook.io/born2beroot) | Unknown | A step-by-step detailed guide through creating and configuring your first server using VirtualBox and Debian. |
+| [Kernel in Operating System](https://www.geeksforgeeks.org/operating-systems/kernel-in-operating-system/) | [GeeksforGeeks](https://www.geeksforgeeks.org/) | Giving an idea where kernel is placed when mounting an OS |
+| [Debian: Chapter 1. Definitions and overview](https://www.debian.org/doc/manuals/debian-faq/basic-defs.en.html) | [Debian OS](https://www.debian.org/) | General explanation about the Debian OS |
 | [What is a hypervisor?](https://www.redhat.com/en/topics/virtualization/what-is-a-hypervisor) | Ret Hat | Basis of hypervisors and Type 1 and Type 2 hypervisors |
+| [What is SSH? Secure Shell (SSH) protocol](https://www.cloudflare.com/learning/access-management/what-is-ssh/) | Cloudware | Intro to Secure Shell Protocol. |
+| [About Logical Volume Management (LVM)](https://ubuntu.com/server/docs/explanation/storage/about-lvm/) | [Ubuntu Server](https://ubuntu.com/server) | Explained what LVM is and what is it made of in theory |
 | [SHA-1 Hash basics](https://www.geeksforgeeks.org/java/sha-1-hash-in-java/) | [GeeksforGeeks](https://www.geeksforgeeks.org/) | Explains the basics of Secure Hash Algorithm 1 |
-| [Debian: Chapter 1. Definitions and overview](https://www.debian.org/doc/manuals/debian-faq/basic-defs.en.html) | 
+| [UFW: Basics and Installation](https://wiki.ubuntu.com/UFW) | [Ubuntu Wiki](https://wiki.ubuntu.com/) | Instructions on how to install and configure UFW on the VM |
+| [Configure AppArmor and fix a denial](https://apparmor.net/monitoring/configure-and-fix-denial/) | [AppArmor](https://apparmor.net/) | To install and configure AppArmor |
+| [lightpd: FAQ](https://redmine.lighttpd.net/projects/lighttpd/wiki/FrequentlyAskedQuestions) | [lighttpd](https://www.lighttpd.net/) | Helped me understand how lighttpd works, and also to get the logo to put on the shield.io badges on the start of the page |
+| [MariaDB Documentation Guides](https://mariadb.org/documentation/) | [MariaDB Foundation](https://mariadb.org/) | Helped me install, configure and explain how MariaDB works, and provided me with the logo to put on the badge |
+| [Fail2ban installation page](https://github.com/fail2ban/fail2ban) | [List of contributing authors](https://github.com/fail2ban/fail2ban/blob/master/THANKS) | To install Fail2ban and to understand how it works |
+| [To install PHP without Apache](https://github.com/php/php-src/blob/master/README.md) | [PHP](https://www.php.net/) | Install PHP and avoid including Apache during installation |
+| [How to install WordPress](https://developer.wordpress.org/advanced-administration/before-install/howto-install/) | [WordPress](https://wordpress.org/) | Instructions on how to install WordPress through the console |
+| [wall(1) — Linux manual page](https://man7.org/linux/man-pages/man1/wall.1.html) | [Michael Kerrisk](https://man7.org/index.html | Explain what ```wall``` is how does ti broadcast to all users in the OS |
 
+### Ai use disclosure
 
+I used Claude (Anthropic, paid version) to help understand system architecture, how to write on the Debian OS console, and to review all the subjects explored, as explained in this READ.me. A more detailed set of actions is described below:
 
+- understand the LVM concepts (Physical Volumes, Volume Groups and Logical Volumes), how they are shown in the OS, how to see them.
+- helped me find the information to fill in the discussion topics: Debian vs Rocky Linux; apt vs aptitude; AppArmor vs SELinux; UFW vs firewalld; VirtualBox vs UTM
+- understand why the host and guest acccess points in the SSH should not have the same value (4241, 4242; 80, 8080);
+- provided me with the necessary knowledge on how to elaborate my monitoring.sh script
+- help me list all the necessary concepts to learn about this project
+- proofread and structure this README.
+- help me prepare for my evaluation defense
+
+To be absolutely frank, without having an AI aid, I could not have succeeded troubleshoot some of the more problematic steps, such as configuring a WordPress website 
 
 <p align="right"><a href="#-summary">⬆ back to summary</a></p>
 </details>
@@ -959,12 +981,5 @@ After a reboot, confirm that ```sudo ufw status```, ```sudo systemctl is-active 
 <p align="left">
   Developed by <a href="https://github.com/jduquefernandes">José Maria Fernandes</a>
 </p>
-
-
-
-
-
-
-
 	
 </details>
