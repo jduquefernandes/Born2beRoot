@@ -709,10 +709,51 @@ sudo mariadb -e "SHOW DATABASES;"
 If it worked, it should show something like this:
 
 <p>
-  <img src="born_images/cron_config_explained.png" alt="Partition layout" width="600">
+  <img src="born_images/mariadb-database.png" alt="Partition layout" width="600">
 </p>
 
-wordpress should be in the list. No firewall port is opened: MariaDB only listens on localhost.
+wordpress should be in the list. No firewall port should be opened: MariaDB only listens on localhost.
+
+## 14. Bonus: WordPress
+
+This method prevents downloading large amounts of data, by extracting them from compressed folders. To download and unpack the packages for WordPress:
+
+```bash
+cd /tmp
+wget https://wordpress.org/latest.tar.gz
+tar -xzf latest.tar.gz
+```
+
+It has to be done this way because ```apt``` commands don't work to install WordPress. Afterwards, we have to mode their contents into the document root directory:
+
+```bash
+sudo mv /tmp/wordpress/* /var/www/html/
+sudo rm /var/www/html/index.lighttpd.html
+sudo chown -R www-data:www-data /var/www/html
+rm /tmp/latest.tar.gz
+```
+
+With the full content of the WordPress files in root, we have to configure the database connection, so that it connects to our MariaDB database:
+
+```bash
+cd /var/www/html
+sudo cp wp-config-sample.php wp-config.php
+sudo nano wp-config.php
+```
+
+At this point, a writing file will open, where you'll have to change the value of certain lines to the credentials used to build the MariaDB database. 
+
+Set:
+define( 'DB_NAME', 'wordpress' );
+define( 'DB_USER', 'wpuser' );
+define( 'DB_PASSWORD', 'your wpuser password' );
+define( 'DB_HOST', 'localhost' );
+Replace the 8 put your unique phrase here lines with the output of:
+wget -qO- https://api.wordpress.org/secret-key/1.1/salt/
+Check the syntax:
+php-cgi -l /var/www/html/wp-config.php
+Install in the browser
+Open http://localhost:8080 → language → site title, admin username and password, email → tick “discourage search engines” → Install WordPress. Then log in at http://localhost:8080/wp-admin.
 
 </details>
 
